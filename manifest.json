@@ -1,6 +1,6 @@
 {
   "name": "Arapça Kalıp Ustası",
-  "short_name": "Kalıp Ustası",
+  "short_name": "Arapçam",
   "description": "250 Arapça kalıp, kırık meal, 50 aşamalı gelişim, SRS, cümle kurma, telaffuz ve 10 mini diyalog.",
   "start_url": "./index.html",
   "scope": "./",
