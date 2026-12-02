@@ -1,13 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f766e" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-
+  <meta name="theme-color" content="#DDE9E2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Arapça Kalıp Ustası — 250 Kalıp, SRS, Cümle Kurma & Diyaloglar</title>
@@ -15,7 +12,7 @@
   <!-- Google Fonts: Plus Jakarta Sans (Arayüz) & IBM Plex Sans Arabic (Okunaklı Arapça) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600&family=Readex+Pro:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600&family=Readex+Pro:wght@400;500;600;700&family=Cairo:wght@400;600;700&family=Lateef:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS v3.4.17 -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -26,7 +23,8 @@
         extend: {
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-            arabic: ['var(--arabic-font, "IBM Plex Sans Arabic")', 'sans-serif'],
+            serif: ['"Lora"', 'Georgia', 'serif'],
+            arabic: ['var(--arabic-font, "Noto Naskh Arabic")', 'serif'],
           },
           colors: {
             teal: {
@@ -58,24 +56,33 @@
     }
 
     :root {
-      --c-50: 240 253 250;
-      --c-100: 204 251 241;
-      --c-200: 153 246 228;
-      --c-300: 94 234 212;
-      --c-400: 45 212 191;
-      --c-500: 20 184 166;
-      --c-600: 13 148 136;
-      --c-700: 15 118 110;
-      --c-800: 17 94 89;
-      --c-900: 19 78 74;
-      --c-950: 4 47 46;
-      --arabic-font: 'IBM Plex Sans Arabic', sans-serif;
-      --arabic-lh: 1.85;
+      --c-50: 243 242 237;
+      --c-100: 235 233 226;
+      --c-200: 218 215 206;
+      --c-300: 184 181 172;
+      --c-400: 120 120 116;
+      --c-500: 74 75 74;
+      --c-600: 41 42 42;
+      --c-700: 24 25 25;
+      --c-800: 22 23 23;
+      --c-900: 16 17 17;
+      --c-950: 10 11 11;
+      --header-bg: #DDE9E2;
+      --header-bg-dark: #161C19;
+      --arabic-font: 'Noto Naskh Arabic', serif;
+      --arabic-lh: 1.95;
+      --arabic-weight: 500;
+    }
+
+    .font-editorial {
+      font-family: 'Lora', Georgia, serif !important;
+      letter-spacing: -0.015em;
     }
 
     .font-arabic {
-      font-family: var(--arabic-font, 'IBM Plex Sans Arabic', sans-serif) !important;
-      line-height: var(--arabic-lh, 1.85);
+      font-family: var(--arabic-font, 'Noto Naskh Arabic', serif) !important;
+      line-height: var(--arabic-lh, 2.05);
+      font-weight: var(--arabic-weight, 400) !important;
       letter-spacing: 0;
       font-feature-settings: "kern" 1, "liga" 1;
       text-rendering: optimizeLegibility;
@@ -110,7 +117,7 @@
     .safe-pb { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
   </style>
 </head>
-<body class="bg-[#ECEEF2] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 antialiased selection:bg-teal-600 selection:text-white transition-colors duration-200">
+<body class="bg-[#E9E8E3] dark:bg-[#0C0D0C] text-zinc-900 dark:text-zinc-100 antialiased selection:bg-teal-600 selection:text-white transition-colors duration-200">
   <div id="root"></div>
 
   <script type="text/babel" data-type="module">
@@ -738,7 +745,16 @@
     // ==========================================
     const COLOR_THEMES = [
       {
-        id: 'emerald', name: 'Zümrüt', swatch: '#0f766e', metaColor: '#0f766e',
+        id: 'classic', name: 'Klasik', swatch: '#181919', metaColor: '#DDE9E2', headerBg: '#DDE9E2', headerBgDark: '#171E1B',
+        vars: {
+          '--c-50': '243 242 237', '--c-100': '235 233 226', '--c-200': '218 215 206',
+          '--c-300': '184 181 172', '--c-400': '120 120 116', '--c-500': '74 75 74',
+          '--c-600': '41 42 42', '--c-700': '24 25 25', '--c-800': '22 23 23',
+          '--c-900': '16 17 17', '--c-950': '10 11 11'
+        }
+      },
+      {
+        id: 'emerald', name: 'Zümrüt', swatch: '#0f766e', metaColor: '#0f766e', headerBg: '#E6F4F1', headerBgDark: '#122220',
         vars: {
           '--c-50': '240 253 250', '--c-100': '204 251 241', '--c-200': '153 246 228',
           '--c-300': '94 234 212', '--c-400': '45 212 191', '--c-500': '20 184 166',
@@ -747,7 +763,7 @@
         }
       },
       {
-        id: 'sapphire', name: 'Safir', swatch: '#1d4ed8', metaColor: '#1d4ed8',
+        id: 'sapphire', name: 'Safir', swatch: '#1d4ed8', metaColor: '#1d4ed8', headerBg: '#E8EFFC', headerBgDark: '#141B2B',
         vars: {
           '--c-50': '239 246 255', '--c-100': '219 234 254', '--c-200': '191 219 254',
           '--c-300': '147 197 253', '--c-400': '96 165 250', '--c-500': '59 130 246',
@@ -756,7 +772,7 @@
         }
       },
       {
-        id: 'olive', name: 'Zeytin', swatch: '#15803d', metaColor: '#15803d',
+        id: 'olive', name: 'Zeytin', swatch: '#15803d', metaColor: '#15803d', headerBg: '#E6F2E9', headerBgDark: '#142218',
         vars: {
           '--c-50': '240 253 244', '--c-100': '220 252 231', '--c-200': '187 247 208',
           '--c-300': '134 239 172', '--c-400': '74 222 128', '--c-500': '34 197 94',
@@ -765,7 +781,7 @@
         }
       },
       {
-        id: 'amber', name: 'Kehribar', swatch: '#b45309', metaColor: '#b45309',
+        id: 'amber', name: 'Kehribar', swatch: '#b45309', metaColor: '#b45309', headerBg: '#F6EFE2', headerBgDark: '#231D14',
         vars: {
           '--c-50': '255 251 235', '--c-100': '254 243 199', '--c-200': '253 230 138',
           '--c-300': '252 211 77', '--c-400': '251 191 36', '--c-500': '245 158 11',
@@ -774,7 +790,7 @@
         }
       },
       {
-        id: 'rose', name: 'Gül', swatch: '#be123c', metaColor: '#be123c',
+        id: 'rose', name: 'Gül', swatch: '#be123c', metaColor: '#be123c', headerBg: '#F8E9EC', headerBgDark: '#241418',
         vars: {
           '--c-50': '255 241 242', '--c-100': '255 228 230', '--c-200': '254 205 211',
           '--c-300': '253 164 175', '--c-400': '251 113 133', '--c-500': '244 63 94',
@@ -785,16 +801,19 @@
     ];
 
     const ARABIC_FONTS = [
-      { id: 'ibm', name: 'IBM Plex Arabic', desc: 'Modern, keskin ve ekran dostu', css: '"IBM Plex Sans Arabic", sans-serif', lh: '1.85' },
-      { id: 'noto', name: 'Noto Sans Arabic', desc: 'Dengeli ve sade dijital hat', css: '"Noto Sans Arabic", sans-serif', lh: '1.85' },
-      { id: 'amiri', name: 'Amiri (Nesih)', desc: 'Klasik kitap ve basılı metin hattı', css: '"Amiri", serif', lh: '2.1' },
-      { id: 'scheherazade', name: 'Scheherazade New', desc: 'Harekeleri iri ve çok net (Mushaf tarzı)', css: '"Scheherazade New", serif', lh: '2.15' },
-      { id: 'readex', name: 'Readex Pro', desc: 'Yumuşak köşeli, hızlı okunur modern hat', css: '"Readex Pro", sans-serif', lh: '1.85' }
+      { id: 'noto_naskh', name: 'Noto Naskh Arabic (Varsayılan)', desc: 'Kitap ve ekran dengesi mükemmel modern Nesih', css: '"Noto Naskh Arabic", serif', lh: '1.95', weight: '500' },
+      { id: 'scheherazade', name: 'Scheherazade New', desc: 'İnce klasik Nesih, harekeleri kristal netliğinde', css: '"Scheherazade New", serif', lh: '2.05', weight: '400' },
+      { id: 'amiri', name: 'Amiri (Kitap Hattı)', desc: 'Geleneksel basılı kitap ve medrese hattı', css: '"Amiri", serif', lh: '2.05', weight: '400' },
+      { id: 'lateef', name: 'Lateef (Zarif Nesih)', desc: 'Yumuşak, ince ve uzun okumada göz yormayan hat', css: '"Lateef", serif', lh: '1.95', weight: '400' },
+      { id: 'ibm', name: 'IBM Plex Arabic', desc: 'Modern, keskin ve ekran dostu', css: '"IBM Plex Sans Arabic", sans-serif', lh: '1.85', weight: '600' },
+      { id: 'noto', name: 'Noto Sans Arabic', desc: 'Dengeli ve sade dijital hat', css: '"Noto Sans Arabic", sans-serif', lh: '1.85', weight: '600' },
+      { id: 'cairo', name: 'Cairo (Geometrik)', desc: 'Net, belirgin ve modern mobil arayüz hattı', css: '"Cairo", sans-serif', lh: '1.85', weight: '600' },
+      { id: 'readex', name: 'Readex Pro', desc: 'Yumuşak köşeli, hızlı okunur modern hat', css: '"Readex Pro", sans-serif', lh: '1.85', weight: '500' }
     ];
 
     const GRAMMAR_RULES = [
       {
-        id: 'g1',
+        id: 'g1', cat: 'Temel & Zamirler',
         title: '1. Eril ve Dişil Hitap (ـكَ / ـكِ)',
         formula: 'Erkeğe: üstün (ـكَ = -ke) · Kadına: esre (ـكِ = -ki)',
         summary: 'Arapçada karşındaki kişi erkekse son ek üstünle (-ke), kadınsa esreyle (-ki) okunur. Fiil ve zamirlerde bu küçük hareke değişimi yeterlidir.',
@@ -805,7 +824,7 @@
         ]
       },
       {
-        id: 'g2',
+        id: 'g2', cat: 'Fiil & Zaman',
         title: '2. "أَنْ" ile Fiil Bağlama (-mek / -mak)',
         formula: 'Kalıp + أَنْ + Muzari Fiil (sonu üstün/fetha)',
         summary: 'İstemek (أُرِيدُ), gerekmek (يَجِبُ), yapabilmek (أَسْتَطِيعُ) gibi joker kalıplardan sonra gelen ikinci fiil "أَنْ" ile bağlanır ve sonu üstün okunur.',
@@ -816,7 +835,7 @@
         ]
       },
       {
-        id: 'g3',
+        id: 'g3', cat: 'Fiil & Zaman',
         title: '3. Gelecek Zaman Eki (سَـ)',
         formula: 'سَـ + Muzari Fiil = -ecek / -acak',
         summary: 'Şimdiki zaman fiilinin başına sadece bir "سَـ" (se-) harfi getirerek gelecek zaman yapabilirsin. Çok pratik ve her fiilde geçerlidir.',
@@ -827,7 +846,7 @@
         ]
       },
       {
-        id: 'g4',
+        id: 'g4', cat: 'Cümle & Soru',
         title: '4. Olumsuzluk (لَا / لَمْ / لَيْسَ)',
         formula: 'لَا (şimdi/emir) · لَمْ (geçmiş) · لَيْسَ (isim: değil/yok)',
         summary: 'Şimdiki zaman ve yasaklamada "لَا", geçmişte "yapmadım/yapmadın" derken "لَمْ", isim cümlesinde "değil/yok" derken "لَيْسَ" kullanılır.',
@@ -839,7 +858,7 @@
         ]
       },
       {
-        id: 'g5',
+        id: 'g5', cat: 'Cümle & Soru',
         title: '5. Temel Soru Edatları',
         formula: 'هَلْ (mı?) · أَيْنَ (nerede?) · مَتَى (ne zaman?) · مَاذَا (ne?) · كَمْ (kaç?)',
         summary: 'Soru edatları daima cümlenin en başına gelir. "هَلْ" ile sorulan sorulara "نَعَمْ" (evet) veya "لَا" (hayır) ile cevap verilir.',
@@ -851,18 +870,18 @@
         ]
       },
       {
-        id: 'g6',
+        id: 'g6', cat: 'Temel & Zamirler',
         title: '6. İyelik Ekleri (Benim, Senin, Bizim)',
         formula: 'ـي (benim) · ـكَ (senin-E) · ـكِ (senin-K) · ـنَا (bizim) · ـكُمْ (sizin)',
         summary: 'İsimlerin sonuna bitişen bu ekler sahiplik bildirir. Örneğin "كِتَابٌ" (kitap) kelimesi sonuna ek alarak çekimlenir.',
-        tip: 'Ekler kelimenin son harekesini değiştirir; "ـي" (benim) geldiğinde önceki harf esre okunur.',
+        tip: '"ـي" (benim) eki geldiğinde kendisinden önceki harf esre okunur: كِتَابِي.',
         examples: [
           { ar: 'هَذَا كِتَابِي وَذَلِكَ دَفْتَرُكَ.', pron: 'Hâzâ kitâbî ve zâlike defteruke.', tr: 'Bu benim kitabım, şu senin defterin.' },
           { ar: 'الْبَيْتُ بَيْتُكُمْ، تَفَضَّلُوا.', pron: 'El-beytu beytukum, tefaddalû.', tr: 'Ev sizin eviniz, buyurun.' }
         ]
       },
       {
-        id: 'g7',
+        id: 'g7', cat: 'Cümle & Soru',
         title: '7. Sahiplik: "عِنْدِي" ve "لَدَيَّ" (Benim var)',
         formula: 'عِنْدِي / لَدَيَّ + İsim = ...-im var',
         summary: 'Arapçada "var" fiili yerine "yanımda" anlamındaki "عِنْدَ" veya "لَدَى" kelimelerine iyelik eki getirilerek sahiplik ifade edilir.',
@@ -873,7 +892,7 @@
         ]
       },
       {
-        id: 'g8',
+        id: 'g8', cat: 'İsim & Tamlama',
         title: '8. Harf-i Cerler (İsimlerin Sonunu Esre Yapar)',
         formula: 'فِي (-de) · إِلَى (-e) · مِنْ (-den) · عَلَى (üzerinde) · بِـ (ile)',
         summary: 'Harf-i cerden hemen sonra gelen ismin son harekesi mutlaka esre (kesra) olur: "فِي الْبَيْتِ", "إِلَى الْمَدْرَسَةِ".',
@@ -884,7 +903,7 @@
         ]
       },
       {
-        id: 'g9',
+        id: 'g9', cat: 'Fiil & Zaman',
         title: '9. Emir Kipi (Tekil ve Çoğul)',
         formula: 'Tekil (Erkek): اِفْتَحْ · Tekil (Kadın): اِفْتَحِي · Çoğul: اِفْتَحُوا',
         summary: 'Tekil emir fiilinin sonuna "ـي" eklersen kadına, "ـوا" eklersen gruba (örneğin sınıfa) hitap etmiş olursun.',
@@ -895,7 +914,7 @@
         ]
       },
       {
-        id: 'g10',
+        id: 'g10', cat: 'İsim & Tamlama',
         title: '10. Belirlilik Takısı "الْـ" (Şemsî & Kamerî)',
         formula: 'الْـ + İsim = belirli isim (sonunda tenvin olmaz)',
         summary: 'Bir ismin başına "الْـ" gelince sonundaki çift hareke (tenvin) tek harekeye düşer: "كِتَابٌ" (bir kitap) → "الْكِتَابُ" (o kitap).',
@@ -906,10 +925,10 @@
         ]
       },
       {
-        id: 'g11',
+        id: 'g11', cat: 'İsim & Tamlama',
         title: '11. İsim Cümlesi ve Sıfat Uyumu',
         formula: 'İsim + Sıfat (cinsiyet ve belirlilikte uyumlu)',
-        summary: 'Türkçeden farklı olarak Arapçada sıfat isimden SONRA gelir. İsim dişilsa (ة) sıfat da dişil (ة) olur.',
+        summary: 'Türkçeden farklı olarak Arapçada sıfat isimden SONRA gelir. İsim dişilse (ة) sıfat da dişil (ة) olur.',
         tip: 'Örnek: "الْجَوَابُ الصَّحِيحُ" (Doğru cevap) — ikisi de "الْـ" almış.',
         examples: [
           { ar: 'إِجَابَتُكَ صَحِيحَةٌ جِدًّا.', pron: 'İcâbetuke sahîhatun cidden.', tr: 'Cevabın çok doğru.' },
@@ -917,7 +936,7 @@
         ]
       },
       {
-        id: 'g12',
+        id: 'g12', cat: 'Temel & Zamirler',
         title: '12. 3 Harfli Kök Sistemi (Örn: ك-ت-ب)',
         formula: 'Aynı 3 kök harf → akraba anlamlı kelimeler',
         summary: 'Arapça kelimelerin çoğu 3 kök harften türer. Kökü bildiğinde daha önce görmediğin kelimenin anlamını tahmin edebilirsin.',
@@ -925,6 +944,138 @@
         examples: [
           { ar: 'كَتَبَ — كِتَابٌ — مَكْتَبَةٌ', pron: 'Ketebe (yazdı) — Kitâbun (kitap) — Mektebetun (kütüphane)', tr: 'Hepsi ك-ت-ب (yazmak) kökünden türer.' },
           { ar: 'دَرَسَ — دَرْسٌ — مَدْرَسَةٌ', pron: 'Derese (çalıştı) — Dersun (ders) — Medresetun (okul)', tr: 'Hepsi د-ر-س (ders/öğrenmek) kökünden türer.' }
+        ]
+      },
+      {
+        id: 'g13', cat: 'Temel & Zamirler',
+        title: '13. Temel Şahıs Zamirleri',
+        formula: 'أَنَا (ben) · أَنْتَ/أَنْتِ (sen) · هُوَ/هِيَ (o) · نَحْنُ (biz) · أَنْتُمْ (siz)',
+        summary: 'Arapçada "sen" ve "o" zamirleri erkek ve kadın için ayrıdır. "أَنَا" (ben) ve "نَحْنُ" (biz) ise ortak kullanılır.',
+        tip: 'Özne zamirden sonra gelen sıfat da zamirle aynı cinsiyette olur: أَنَا ذَاهِبٌ (E) / أَنَا ذَاهِبَةٌ (K).',
+        examples: [
+          { ar: 'أَنَا مُعَلِّمٌ وَنَحْنُ فِي الْمَدْرَسَةِ.', pron: 'Ene muallimun ve nahnu fil-medreseti.', tr: 'Ben öğretmenim ve biz okuldayız.' },
+          { ar: 'هَلْ أَنْتَ مُسْتَعِدٌّ لِلِامْتِحَانِ؟', pron: 'Hel ente mustaiddun lil-imtihâni?', tr: 'Sınava hazır mısın?' }
+        ]
+      },
+      {
+        id: 'g14', cat: 'Temel & Zamirler',
+        title: '14. İşaret Sıfatları (Bu / Şu)',
+        formula: 'Yakın: هَذَا (E) / هَذِهِ (K) · Uzak: ذَلِكَ (E) / تِلْكَ (K)',
+        summary: 'Eril isimler için "هَذَا" (bu), sonu "ة" ile biten dişil isimler için "هَذِهِ" (bu) kullanılır.',
+        tip: 'İnsan dışı çoğullar Arapçada tekil dişil sayıldığı için "هَذِهِ الْكُتُبُ" (bu kitaplar) denir.',
+        examples: [
+          { ar: 'هَذَا الْقَلَمُ جَدِيدٌ وَهَذِهِ الْحَقِيبَةُ كَبِيرَةٌ.', pron: 'Hâzel-kalemu cedîdun ve hâzihil-hakîbetu kebîratun.', tr: 'Bu kalem yeni, bu çanta büyük.' },
+          { ar: 'مَا مَعْنَى هَذِهِ الْكَلِمَةِ؟', pron: 'Mâ ma’nâ hâzihil-kelimeti?', tr: 'Bu kelimenin anlamı nedir?' }
+        ]
+      },
+      {
+        id: 'g15', cat: 'Fiil & Zaman',
+        title: '15. Şimdiki Zaman (Muzari) Baş Harfleri',
+        formula: 'أَـ (ben) · تَـ (sen/o-K) · يَـ (o-E) · نَـ (biz)',
+        summary: 'Muzari fiilin kime ait olduğunu sadece en başındaki tek harfe (أَ - تَ - يَ - نَ) bakarak anlayabilirsin.',
+        tip: 'Tek bir kökten 4 şahsı anında çıkar: أَكْتُبُ (yazıyorum), تَكْتُبُ (yazıyorsun), يَكْتُبُ (yazıyor), نَكْتُبُ (yazıyoruz).',
+        examples: [
+          { ar: 'أَقْرَأُ الدَّرْسَ كُلَّ يَوْمٍ.', pron: 'Ekraud-derse kulle yevmin.', tr: 'Her gün dersi okuyorum.' },
+          { ar: 'نَتَكَلَّمُ بِالْعَرَبِيَّةِ فِي الصَّفِّ.', pron: 'Netekellemu bil-arabiyyeti fis-saffi.', tr: 'Sınıfta Arapça konuşuyoruz.' }
+        ]
+      },
+      {
+        id: 'g16', cat: 'Fiil & Zaman',
+        title: '16. Geçmiş Zaman (Mazi) Son Ekleri',
+        formula: 'ـتُ (ben) · ـتَ (sen-E) · ـتِ (sen-K) · ـنَا (biz)',
+        summary: 'Mazi (geçmiş) fiilde kişi ekleri kelimenin SONUNA gelir. Kökün son harfi sakin (cezimli) olur.',
+        tip: 'Örnek: كَتَبَ (yazdı) → كَتَبْتُ (yazdım), كَتَبْتَ (yazdın-E), كَتَبْتِ (yazdın-K), كَتَبْنَا (yazdık).',
+        examples: [
+          { ar: 'نَسِيتُ أَنْ أَشْتَرِيَ الْخُبْزَ.', pron: 'Nesîtu en eşteriyel-hubze.', tr: 'Ekmek almayı unuttum.' },
+          { ar: 'هَلْ أَكْمَلْتَ وَاجِبَكَ الْيَوْمَ؟', pron: 'Hel ekmelte vâcibeke el-yevme?', tr: 'Bugün ödevini bitirdin mi?' }
+        ]
+      },
+      {
+        id: 'g17', cat: 'İsim & Tamlama',
+        title: '17. İsim Tamlaması (Muzaf – Muzafun İleyh)',
+        formula: '1. İsim ("الْـ" ve tenvin ALMAZ) + 2. İsim (sonu esre/kesra)',
+        summary: '"Arabanın anahtarı", "okulun kapısı" gibi tamlamalarda ilk kelime sade gelir, ikinci kelime "الْـ" alır ve sonu esre (-i) okunur.',
+        tip: 'Türkçenin tam tersi sıradadır: "anahtarı + arabanın" = مِفْتَاحُ السَّيَّارَةِ.',
+        examples: [
+          { ar: 'أَيْنَ مِفْتَاحُ السَّيَّارَةِ؟', pron: 'Eyne miftâhus-seyyâreti?', tr: 'Arabanın anahtarı nerede?' },
+          { ar: 'بَابُ الْمَنْزِلِ مَفْتُوحٌ.', pron: 'Bâbul-menzili meftûhun.', tr: 'Evin kapısı açık.' }
+        ]
+      },
+      {
+        id: 'g18', cat: 'İsim & Tamlama',
+        title: '18. İkil (Tesniye) Yapısı (ـَانِ / ـَيْنِ)',
+        formula: 'Tekil İsim + ـَانِ (özne) veya ـَيْنِ (nesne/harf-i cerli)',
+        summary: 'Arapçada "iki" sayı için ayrı bir ikil kalıp vardır: كِتَابٌ (1 kitap) → كِتَابَانِ (2 kitap). İyelik eki alınca sonundaki "ن" düşer.',
+        tip: '"يَدَيْكَ" (iki elin) kelimesi "يَدَيْنِ + كَ" birleşiminden gelir; "ن" harfi düşmüştür.',
+        examples: [
+          { ar: 'اِغْسِلْ يَدَيْكَ قَبْلَ الْأَكْلِ.', pron: 'İğsil yedeyke kablel-ekli.', tr: 'Yemekten önce iki elini yıka.' },
+          { ar: 'عِنْدِي كِتَابَانِ جَدِيدَانِ.', pron: 'İndî kitâbâni cedîdâni.', tr: 'İki yeni kitabım var.' }
+        ]
+      },
+      {
+        id: 'g19', cat: 'İsim & Tamlama',
+        title: '19. Çoğul Türleri (ـُونَ / ـَاتٌ / Kırık Çoğul)',
+        formula: 'Eril: ـُونَ / ـِينَ · Dişil: ـَاتٌ · Kırık: kalıp değişir',
+        summary: 'Düzenli çoğullarda sonuna "ـُونَ" (مُعَلِّمُونَ) veya "ـَاتٌ" (دَرَجَاتٌ) eklenir. Kırık çoğullarda kelimenin içi değişir (كِتَابٌ → كُتُبٌ).',
+        tip: 'Günlük hayatta en sık geçen kırık çoğullar: طُلَّابٌ (öğrenciler), أَوْلَادٌ (çocuklar), كُتُبٌ (kitaplar).',
+        examples: [
+          { ar: 'لَدَيْنَا اجْتِمَاعٌ مَعَ الْمُعَلِّمِينَ.', pron: 'Ledeynâ ictimâun meal-muallimîne.', tr: 'Öğretmenlerle toplantımız var.' },
+          { ar: 'اِفْتَحُوا كُتُبَكُمْ يَا طُلَّابُ.', pron: 'İftahû kutubekum yâ tullâb.', tr: 'Kitaplarınızı açın ey öğrenciler.' }
+        ]
+      },
+      {
+        id: 'g20', cat: 'Cümle & Soru',
+        title: '20. Koşul Cümlesi: "إِذَا" (Eğer / -dığında)',
+        formula: 'إِذَا + Mazi Fiil (koşul) + Sonuç Cümlesi',
+        summary: '"Eğer ... yaparsan" anlamını vermek için "إِذَا" kullanılır. İlginç bir kural: "إِذَا"dan sonra fiil geçmiş (mazi) gelse de anlam şimdiki/gelecek zamandır!',
+        tip: 'Günlük konuşmada rica ve plan cümlelerinin vazgeçilmezidir.',
+        examples: [
+          { ar: 'إِذَا أَكْمَلْتَ دَرْسَكَ، سَنَذْهَبُ إِلَى الْحَدِيقَةِ.', pron: 'İzâ ekmelte derseke, senezhebu ilel-hadîkati.', tr: 'Dersini bitirirsen parka gideceğiz.' },
+          { ar: 'صَحِّحْ لِي إِذَا أَخْطَأْتُ فِي الْكَلَامِ.', pron: 'Sahhih lî izâ ahta’tu fil-kelâmi.', tr: 'Konuşmada hata yaparsam beni düzelt.' }
+        ]
+      },
+      {
+        id: 'g21', cat: 'Cümle & Soru',
+        title: '21. Amaç ve Sebep Bağlaçları (لِـ / حَتَّى / لِأَنَّ)',
+        formula: 'لِـ / حَتَّى + Muzari (-mek için) · لِأَنَّ (çünkü)',
+        summary: 'Bir eylemin amacını söylemek için fiilin başına "لِـ" (li-) veya "حَتَّى" getirilir ve fiilin sonu üstün (fetha) okunur.',
+        tip: 'Örnek: لِأَفْهَمَكَ (seni anlamam için), حَتَّى تَشْفَى (iyileşmen için).',
+        examples: [
+          { ar: 'تَكَلَّمْ بِبُطْءٍ لِأَفْهَمَكَ جَيِّدًا.', pron: 'Tekellem bi-but’in li-efhemeke ceyyiden.', tr: 'Seni iyi anlamam için yavaş konuş.' },
+          { ar: 'خُذْ دَوَاءَكَ حَتَّى تَشْفَى بِسُرْعَةٍ.', pron: 'Huz devâeke hattâ teşfâ bi-sur’atin.', tr: 'Hızlıca iyileşmek için ilacını al.' }
+        ]
+      },
+      {
+        id: 'g22', cat: 'Fiil & Zaman',
+        title: '22. "كَانَ" ile Geçmiş Durum (İdi / İdim)',
+        formula: 'كُنْتُ (idim) · كَانَ (idi-E) · كَانَتْ (idi-K) + Cümle',
+        summary: 'İsim cümlesini veya bir isteği geçmişe taşımak için başına "كَانَ" getirilir. "كُنْتُ أُرِيدُ" = "istiyordum" kalıbı çok kullanışlıdır.',
+        tip: '"كَانَ" + muzari fiil Türkçedeki "-yordum / -yordu" (şimdiki zamanın hikayesi) anlamını verir.',
+        examples: [
+          { ar: 'كُنْتُ أُرِيدُ أَنْ أَتَكَلَّمَ مَعَكَ.', pron: 'Kuntu urîdu en etekelleme meake.', tr: 'Seninle konuşmak istiyordum.' },
+          { ar: 'كَيْفَ كَانَ امْتِحَانُ الرِّيَاضِيَّاتِ؟', pron: 'Keyfe kâne imtihânur-riyâdıyyâti?', tr: 'Matematik sınavı nasıldı?' }
+        ]
+      },
+      {
+        id: 'g23', cat: 'İsim & Tamlama',
+        title: '23. Karşılaştırma ve En Üstünlük (أَفْعَلُ مِنْ)',
+        formula: 'أَفْعَلُ + مِنْ (daha ...) · أَفْعَلُ + İsim (en ...)',
+        summary: 'Sıfatlar "أَفْعَلُ" kalıbına girerek karşılaştırma yapar: كَبِيرٌ (büyük) → أَكْبَرُ (daha büyük), قَرِيبٌ (yakın) → أَقْرَبُ (en yakın).',
+        tip: 'Sonrasında "مِنْ" gelirse "-den daha", belirsiz isim gelirse "en ..." anlamı verir.',
+        examples: [
+          { ar: 'هَلْ يُوجَدُ مَقَاسٌ أَكْبَرُ مِنْ هَذَا؟', pron: 'Hel yûcedu mekâsun ekberu min hâzâ?', tr: 'Bunun daha büyük bedeni var mı?' },
+          { ar: 'أَيْنَ أَقْرَبُ صَيْدَلِيَّةٍ مَفْتُوحَةٍ؟', pron: 'Eyne akrabu saydeliyyetin meftûhatin?', tr: 'En yakın açık eczane nerede?' }
+        ]
+      },
+      {
+        id: 'g24', cat: 'Cümle & Soru',
+        title: '24. Sık Kullanılan Zaman & Yer Zarfları',
+        formula: 'قَبْلَ (önce) · بَعْدَ (sonra) · عِنْدَ (yanında/esnasında) · الْآنَ (şimdi)',
+        summary: 'Zaman ve yer zarfları cümleye netlik katar. "قَبْلَ" ve "بَعْدَ" kelimelerinden sonra gelen ismin sonu da esre (-i) okunur.',
+        tip: 'Örnek: قَبْلَ النَّوْمِ (uykudan önce), بَعْدَ الدَّرْسِ (dersten sonra).',
+        examples: [
+          { ar: 'سَأَفْعَلُ هَذَا بَعْدَ الدَّرْسِ.', pron: 'Se-ef’alu hâzâ ba’ded-dersi.', tr: 'Bunu dersten sonra yapacağım.' },
+          { ar: 'أَمْسِكْ يَدِي عِنْدَ عُبُورِ الشَّارِعِ.', pron: 'Emsik yedî inde ubûriş-şârii.', tr: 'Caddeden geçerken elimi tut.' }
         ]
       }
     ];
@@ -969,7 +1120,6 @@
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
         const manifestUrl = URL.createObjectURL(blob);
         let link = document.querySelector('link[rel="manifest"]');
-        if (link && link.getAttribute('href') === './manifest.json') return;
         if (!link) {
           link = document.createElement('link');
           link.rel = 'manifest';
@@ -1427,7 +1577,7 @@
       };
 
       return (
-        <div className="bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/80 dark:border-zinc-700/80 rounded-xl p-3 space-y-2 text-left">
+        <div className="bg-[#F3F2ED] dark:bg-[#232523] border border-[#E6E4DD] dark:border-zinc-700/80 rounded-xl p-3 space-y-2 text-left">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <Mic className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
@@ -1450,7 +1600,7 @@
           </div>
 
           {transcript && (
-            <div className="flex items-center justify-between gap-2 bg-white dark:bg-[#14171F] rounded-lg px-3 py-2 border border-zinc-200/80 dark:border-zinc-700/80 animate-fade-in">
+            <div className="flex items-center justify-between gap-2 bg-white dark:bg-[#1A1B1A] rounded-lg px-3 py-2 border border-[#E6E4DD] dark:border-zinc-700/80 animate-fade-in">
               <span dir="rtl" className="font-arabic text-[1.05rem] font-bold text-zinc-900 dark:text-zinc-100">
                 {displayArabic(transcript, hideTashkeel)}
               </span>
@@ -1558,7 +1708,7 @@
       const gendered = getPatternByGender(pattern, showFemMode);
 
       return (
-        <div className="bg-white dark:bg-[#14171F] rounded-2xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-4 animate-fade-in">
+        <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-4 sm:p-5 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-4 animate-fade-in">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[0.72rem] font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-800/60 px-2.5 py-1 rounded-md flex items-center gap-1">
               <Shuffle className="w-3.5 h-3.5" /> Cümle Kur #{pattern.id}
@@ -1581,7 +1731,7 @@
             </div>
           </div>
 
-          <div className="bg-[#F7F8FA] dark:bg-[#1A1E28] rounded-xl p-3.5 text-center border border-zinc-200/70 dark:border-zinc-800">
+          <div className="bg-[#F3F2ED] dark:bg-[#232523] rounded-xl p-3.5 text-center border border-[#E9E7E0] dark:border-zinc-800">
             <span className="text-[0.64rem] font-semibold text-zinc-400 uppercase tracking-wider block mb-1">
               Kelimeleri Sağdan Sola Doğru Sırala
             </span>
@@ -1597,7 +1747,7 @@
                 ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-500'
                 : status === 'wrong'
                   ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-500'
-                  : 'bg-[#F7F8FA]/80 dark:bg-[#0E1015]/70 border-zinc-300 dark:border-zinc-700'
+                  : 'bg-[#F3F2ED]/80 dark:bg-[#121312]/70 border-zinc-300 dark:border-zinc-700'
             }`}
           >
             {selected.length === 0 ? (
@@ -1624,7 +1774,7 @@
                 key={item.uid}
                 type="button"
                 onClick={() => pickWord(item)}
-                className="px-3.5 py-2 rounded-xl bg-white hover:bg-teal-50/70 dark:bg-[#1A1E28] dark:hover:bg-teal-950/40 border border-zinc-200 dark:border-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col items-center transition-transform active:scale-95"
+                className="px-3.5 py-2 rounded-xl bg-white hover:bg-teal-50/70 dark:bg-[#232523] dark:hover:bg-teal-950/40 border border-zinc-200 dark:border-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col items-center transition-transform active:scale-95"
               >
                 <span className="font-arabic text-[1.125rem] font-bold text-zinc-900 dark:text-zinc-100">
                   {displayArabic(item.w, hideTashkeel)}
@@ -1734,7 +1884,7 @@
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); playAudio(pattern.exampleAr, 0.9); }}
-                  className="h-7 px-2.5 rounded-lg bg-white dark:bg-[#14171F] border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 text-[0.68rem] font-semibold flex items-center gap-1 active:scale-95"
+                  className="h-7 px-2.5 rounded-lg bg-white dark:bg-[#1A1B1A] border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 text-[0.68rem] font-semibold flex items-center gap-1 active:scale-95"
                 >
                   <Volume2 className="w-3 h-3" /> Dinle
                 </button>
@@ -1802,7 +1952,7 @@
 
       return (
         <div className="space-y-3 animate-fade-in">
-          <div className="bg-white dark:bg-[#14171F] rounded-2xl p-4 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-3">
+          <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-4 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-3">
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
@@ -1875,7 +2025,7 @@
                       ? 'ring-2 ring-teal-500 border-teal-500 bg-teal-50/70 dark:bg-teal-950/40'
                       : isB
                         ? 'ml-4 bg-teal-50/40 dark:bg-teal-950/25 border-teal-200/70 dark:border-teal-900/60'
-                        : 'mr-4 bg-white dark:bg-[#14171F] border-zinc-200/80 dark:border-zinc-800'
+                        : 'mr-4 bg-white dark:bg-[#1A1B1A] border-[#E6E4DD] dark:border-zinc-800'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -1890,7 +2040,7 @@
                   </div>
 
                   {isHiddenForRoleplay ? (
-                    <div className="py-2 text-center border border-dashed border-teal-400/60 rounded-xl bg-white/60 dark:bg-[#14171F]/60 space-y-1">
+                    <div className="py-2 text-center border border-dashed border-teal-400/60 rounded-xl bg-white/60 dark:bg-[#1A1B1A]/60 space-y-1">
                       <p className="text-[0.8rem] font-bold text-zinc-800 dark:text-zinc-100">"{line.tr}"</p>
                       <p className="text-[0.68rem] text-teal-700 dark:text-teal-400 font-medium">
                         Önce Arapçasını söyle, sonra görmek için dokun
@@ -1935,23 +2085,76 @@
 
     function GrammarGuideView({ hideTashkeel, playAudio }) {
       const [expandedId, setExpandedId] = useState('g1');
+      const [catFilter, setCatFilter] = useState('Tümü');
+      const [searchQ, setSearchQ] = useState('');
+
+      const cats = ['Tümü', 'Temel & Zamirler', 'Fiil & Zaman', 'Cümle & Soru', 'İsim & Tamlama'];
+      const filteredRules = useMemo(() => {
+        const q = searchQ.trim().toLowerCase();
+        return GRAMMAR_RULES.filter((r) => {
+          if (catFilter !== 'Tümü' && r.cat !== catFilter) return false;
+          if (!q) return true;
+          return (
+            r.title.toLowerCase().includes(q) ||
+            r.formula.toLowerCase().includes(q) ||
+            r.summary.toLowerCase().includes(q) ||
+            r.examples.some((ex) => ex.tr.toLowerCase().includes(q) || ex.ar.includes(q))
+          );
+        });
+      }, [catFilter, searchQ]);
+
       return (
         <div className="space-y-2.5 animate-fade-in">
-          <div className="bg-teal-50/70 dark:bg-teal-950/35 border border-teal-200/70 dark:border-teal-800/60 rounded-2xl p-3.5 text-[0.76rem] text-teal-900 dark:text-teal-200 leading-relaxed">
-            <strong className="font-bold block mb-0.5">Kısa & Pratik Gramer Rehberi (12 Kural)</strong>
-            Ağır dilbilgisi terimleri olmadan, 250 kalıbı konuşurken hemen kullanabileceğin en temel kurallar ve sesli örnek cümleler.
+          <div className="bg-white/95 dark:bg-[#1A1B1A]/95 backdrop-blur-md border border-[#E6E4DD] dark:border-zinc-800 rounded-2xl p-3.5 space-y-2.5 sticky top-0 z-10">
+            <div className="flex items-center justify-between gap-2">
+              <strong className="text-[0.82rem] font-bold text-zinc-900 dark:text-zinc-50">
+                Pratik Gramer Rehberi ({filteredRules.length}/{GRAMMAR_RULES.length})
+              </strong>
+              <span className="text-[0.66rem] font-semibold text-teal-700 dark:text-teal-400">Sesli Örnekli</span>
+            </div>
+
+            <div className="relative">
+              <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQ}
+                onChange={(e) => setSearchQ(e.target.value)}
+                placeholder="Kural ara (örn: gelecek, soru, çoğul, isim tamlaması)..."
+                className="w-full h-9 pl-9 pr-3 bg-[#FAF9F6] dark:bg-[#121312] border border-zinc-200 dark:border-zinc-700 rounded-xl text-[0.78rem] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-teal-600"
+              />
+            </div>
+
+            <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+              {cats.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setCatFilter(c)}
+                  className={`px-2.5 py-1 rounded-lg text-[0.68rem] font-semibold whitespace-nowrap transition-colors ${
+                    catFilter === c ? 'bg-teal-700 text-white' : 'bg-zinc-100 dark:bg-[#232523] text-zinc-600 dark:text-zinc-300'
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {GRAMMAR_RULES.map((rule) => {
+          {filteredRules.map((rule) => {
             const isOpen = expandedId === rule.id;
             return (
-              <div key={rule.id} className="bg-white dark:bg-[#14171F] rounded-2xl border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+              <div key={rule.id} className="bg-white dark:bg-[#1A1B1A] rounded-2xl border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setExpandedId(isOpen ? null : rule.id)}
                   className="w-full p-4 flex items-center justify-between gap-2 text-left"
                 >
                   <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <span className="text-[0.6rem] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
+                        {rule.cat}
+                      </span>
+                    </div>
                     <div className="text-[0.86rem] font-bold text-zinc-900 dark:text-zinc-50">{rule.title}</div>
                     <div className="text-[0.71rem] font-semibold text-teal-700 dark:text-teal-400 mt-0.5">{rule.formula}</div>
                   </div>
@@ -1966,7 +2169,7 @@
                         <div
                           key={i}
                           onClick={() => playAudio(ex.ar, 0.88)}
-                          className="p-3 rounded-xl bg-[#F7F8FA] hover:bg-teal-50/60 dark:bg-[#1A1E28] border border-zinc-200/80 dark:border-zinc-700/80 cursor-pointer space-y-1 transition-colors"
+                          className="p-3 rounded-xl bg-[#F3F2ED] hover:bg-teal-50/60 dark:bg-[#232523] border border-[#E6E4DD] dark:border-zinc-700/80 cursor-pointer space-y-1 transition-colors"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[0.64rem] font-bold uppercase text-teal-700 dark:text-teal-400">Örnek {i + 1}</span>
@@ -2014,10 +2217,10 @@
 
       // Renk Teması, Arapça Font, Tanıtım Turu ve PWA Durumları
       const [colorThemeId, setColorThemeId] = useState(() => {
-        try { return localStorage.getItem('ar_color_theme') || 'emerald'; } catch { return 'emerald'; }
+        try { return localStorage.getItem('ar_color_theme_v3') || 'classic'; } catch { return 'classic'; }
       });
       const [arabicFontId, setArabicFontId] = useState(() => {
-        try { return localStorage.getItem('ar_arabic_font') || 'ibm'; } catch { return 'ibm'; }
+        try { return localStorage.getItem('ar_arabic_font_v3') || 'noto_naskh'; } catch { return 'noto_naskh'; }
       });
       const [showAppearanceModal, setShowAppearanceModal] = useState(false);
       const [showPwaGuideModal, setShowPwaGuideModal] = useState(false);
@@ -2040,8 +2243,10 @@
         const theme = COLOR_THEMES.find((t) => t.id === colorThemeId) || COLOR_THEMES[0];
         const rootEl = document.documentElement;
         Object.entries(theme.vars).forEach(([k, v]) => rootEl.style.setProperty(k, v));
+        rootEl.style.setProperty('--header-bg', theme.headerBg || '#DDE9E2');
+        rootEl.style.setProperty('--header-bg-dark', theme.headerBgDark || '#171E1B');
         setupDynamicPwaManifest(theme.metaColor);
-        try { localStorage.setItem('ar_color_theme', theme.id); } catch {}
+        try { localStorage.setItem('ar_color_theme_v3', theme.id); } catch {}
       }, [colorThemeId]);
 
       // Arapça Fontu CSS değişkenine uygula
@@ -2050,7 +2255,8 @@
         const rootEl = document.documentElement;
         rootEl.style.setProperty('--arabic-font', font.css);
         rootEl.style.setProperty('--arabic-lh', font.lh);
-        try { localStorage.setItem('ar_arabic_font', font.id); } catch {}
+        rootEl.style.setProperty('--arabic-weight', font.weight || '400');
+        try { localStorage.setItem('ar_arabic_font_v3', font.id); } catch {}
       }, [arabicFontId]);
 
       // PWA beforeinstallprompt dinleyici
@@ -2291,9 +2497,8 @@
 
       const [isDarkMode, setIsDarkMode] = useState(() => {
         try {
-          const saved = localStorage.getItem('ar_theme_mode');
-          if (saved !== null) return saved === 'dark';
-          return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const saved = localStorage.getItem('ar_theme_mode_v2');
+          return saved === 'dark';
         } catch {
           return false;
         }
@@ -2312,7 +2517,7 @@
         const rootEl = document.documentElement;
         if (isDarkMode) rootEl.classList.add('dark');
         else rootEl.classList.remove('dark');
-        try { localStorage.setItem('ar_theme_mode', isDarkMode ? 'dark' : 'light'); } catch {}
+        try { localStorage.setItem('ar_theme_mode_v2', isDarkMode ? 'dark' : 'light'); } catch {}
       }, [isDarkMode]);
 
       useEffect(() => {
@@ -2709,23 +2914,23 @@
       };
 
       return (
-        <div className="min-h-screen bg-[#ECEEF2] dark:bg-[#09090B] flex flex-col items-center justify-start sm:justify-center sm:py-5 font-sans select-none transition-colors duration-200">
-          <div className={`w-full ${isPhoneFrame ? 'sm:max-w-[440px] sm:rounded-[28px] sm:border sm:border-zinc-200/90 dark:sm:border-zinc-800 sm:h-[860px] sm:max-h-[92vh]' : 'sm:max-w-4xl sm:rounded-2xl sm:border sm:border-zinc-200/90 dark:sm:border-zinc-800 sm:h-[92vh]'} h-[100dvh] bg-[#F7F8FA] dark:bg-[#0E1015] text-zinc-900 dark:text-zinc-100 sm:shadow-[0_20px_60px_-15px_rgba(15,23,42,0.16)] dark:sm:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] flex flex-col justify-between overflow-hidden relative transition-colors duration-200`}>
+        <div className="min-h-screen bg-[#E9E8E3] dark:bg-[#0C0D0C] flex flex-col items-center justify-start sm:justify-center sm:py-5 font-sans select-none transition-colors duration-200">
+          <div className={`w-full ${isPhoneFrame ? 'sm:max-w-[440px] sm:rounded-[28px] sm:border sm:border-zinc-200/90 dark:sm:border-zinc-800 sm:h-[860px] sm:max-h-[92vh]' : 'sm:max-w-4xl sm:rounded-2xl sm:border sm:border-zinc-200/90 dark:sm:border-zinc-800 sm:h-[92vh]'} h-[100dvh] bg-[#FAF9F6] dark:bg-[#121312] text-zinc-900 dark:text-zinc-100 sm:shadow-[0_20px_60px_-15px_rgba(15,23,42,0.16)] dark:sm:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] flex flex-col justify-between overflow-hidden relative transition-colors duration-200`}>
 
             {/* ÜST UYGULAMA ÇUBUĞU */}
-            <header className="bg-white/95 dark:bg-[#14171F]/95 backdrop-blur-md px-3.5 pt-3 pb-2.5 border-b border-zinc-200/80 dark:border-zinc-800/80 shrink-0 z-20">
+            <header style={{ backgroundColor: isDarkMode ? "var(--header-bg-dark)" : "var(--header-bg)" }} className="px-4 pt-3.5 pb-3 border-b border-black/5 dark:border-white/5 shrink-0 z-20 transition-colors duration-200">
               <div className="flex items-center justify-between gap-1.5">
                 <div className="flex items-center gap-2 min-w-0">
                   <button
                     onClick={() => profile && setAppScreen('mode_select')}
                     aria-label="Ana Mod Seçimi"
                     title={profile ? 'Mod Seçimine Dön' : 'Arapça Kalıp Ustası'}
-                    className="w-9 h-9 rounded-xl bg-teal-700 dark:bg-teal-600 text-white flex items-center justify-center shrink-0 transition-transform active:scale-95"
+                    className="w-9 h-9 rounded-full bg-white/85 dark:bg-zinc-900/80 text-zinc-900 dark:text-zinc-100 border border-black/5 dark:border-white/10 shadow-sm flex items-center justify-center shrink-0 transition-transform active:scale-95"
                   >
                     <MessageSquare className="w-4 h-4" />
                   </button>
                   <div className="min-w-0">
-                    <h1 className="text-[0.85rem] font-bold tracking-tight text-zinc-900 dark:text-zinc-50 flex items-center gap-1.5 truncate">
+                    <h1 className="font-editorial text-[1.02rem] font-bold tracking-tight text-zinc-900 dark:text-zinc-50 flex items-center gap-1.5 truncate">
                       <span className="truncate">Arapça Kalıp Ustası</span>
                       <span className="text-[0.6rem] bg-teal-50 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/70 px-1.5 py-0.5 rounded-md font-bold shrink-0">250</span>
                     </h1>
@@ -2797,8 +3002,8 @@
 
                   <button
                     onClick={() => setShowAppearanceModal(true)}
-                    aria-label="Tema, Font ve Yükleme Ayarları"
-                    title="Tema, Arapça Font, PWA Yükle & Tanıtım"
+                    aria-label="Tema ve Font Ayarları"
+                    title="Tema, Arapça Font & Tanıtım"
                     className="w-8 h-8 rounded-lg bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-800 dark:hover:bg-zinc-700 flex items-center justify-center text-teal-700 dark:text-teal-300 transition-colors active:scale-95"
                   >
                     <Palette className="w-4 h-4" />
@@ -2827,7 +3032,7 @@
                   </span>
                 </div>
 
-                <div className="flex items-center bg-zinc-100 dark:bg-zinc-800/90 border border-zinc-200/70 dark:border-zinc-700/70 rounded-lg p-0.5 shrink-0">
+                <div className="flex items-center bg-zinc-100 dark:bg-zinc-800/90 border border-[#E9E7E0] dark:border-zinc-700/70 rounded-lg p-0.5 shrink-0">
                   <button onClick={decreaseFont} disabled={fontScale <= 80} className="px-2 py-0.5 rounded-md text-[0.66rem] font-bold text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-zinc-700 disabled:opacity-35">A-</button>
                   <button onClick={resetFont} className="px-1.5 py-0.5 text-[0.64rem] font-semibold text-teal-700 dark:text-teal-300 tabular-nums">%{fontScale}</button>
                   <button onClick={increaseFont} disabled={fontScale >= 140} className="px-2 py-0.5 rounded-md text-[0.66rem] font-bold text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-zinc-700 disabled:opacity-35">A+</button>
@@ -2838,10 +3043,10 @@
             {/* EKRAN 0: PROFİL SEÇİMİ */}
             {appScreen === 'profile_select' && (
               <main className="flex-1 overflow-y-auto p-4 sm:p-5 flex flex-col justify-center animate-fade-in">
-                <div className="bg-white dark:bg-[#14171F] rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-5">
+                <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-5 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-5">
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-[1.2rem] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">Profilini Seç</h2>
+                      <h2 className="font-editorial text-[1.35rem] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">Profilini Seç</h2>
                       <span className="text-[0.72rem] font-semibold text-zinc-500 dark:text-zinc-400">{profiles.length}/{MAX_PROFILES} Profil</span>
                     </div>
                     <p className="text-[0.78rem] text-zinc-500 dark:text-zinc-400 leading-relaxed">
@@ -2857,7 +3062,7 @@
                       const isConfirmingDel = deleteCandidateId === prof.id;
 
                       return (
-                        <div key={prof.id} className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-[#F7F8FA] dark:bg-[#1A1E28]/80 overflow-hidden">
+                        <div key={prof.id} className="rounded-xl border border-[#E6E4DD] dark:border-zinc-800 bg-[#F3F2ED] dark:bg-[#232523]/80 overflow-hidden">
                           <div className="p-3 flex items-center justify-between gap-2.5">
                             <button onClick={() => handleSelectProfile(prof)} className="flex-1 flex items-center gap-3 text-left min-w-0 active:opacity-80">
                               <div className="w-10 h-10 rounded-xl bg-teal-700 dark:bg-teal-600 text-white font-bold text-[0.95rem] flex items-center justify-center shrink-0">
@@ -2884,7 +3089,7 @@
                                 className={`w-9 h-9 rounded-lg flex items-center justify-center border transition-colors ${
                                   isConfirmingDel
                                     ? 'bg-rose-600 border-rose-600 text-white'
-                                    : 'bg-white dark:bg-[#14171F] border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-rose-600'
+                                    : 'bg-white dark:bg-[#1A1B1A] border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-rose-600'
                                 }`}
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -2915,7 +3120,7 @@
                   {profiles.length < MAX_PROFILES ? (
                     <button
                       onClick={() => { setProfileNameInput(''); setProfileFemInput(false); setAppScreen('onboarding'); }}
-                      className="w-full h-11 rounded-xl bg-white dark:bg-[#1A1E28] hover:bg-zinc-50 dark:hover:bg-zinc-800 border border-dashed border-zinc-300 dark:border-zinc-700 text-teal-700 dark:text-teal-300 font-semibold text-[0.84rem] flex items-center justify-center gap-2 transition-colors"
+                      className="w-full h-11 rounded-xl bg-white dark:bg-[#232523] hover:bg-zinc-50 dark:hover:bg-zinc-800 border border-dashed border-zinc-300 dark:border-zinc-700 text-teal-700 dark:text-teal-300 font-semibold text-[0.84rem] flex items-center justify-center gap-2 transition-colors"
                     >
                       <UserPlus className="w-4 h-4" />
                       <span>Yeni Profil Oluştur ({profiles.length}/{MAX_PROFILES})</span>
@@ -2932,7 +3137,7 @@
             {/* EKRAN 1: PROFİL OLUŞTURMA */}
             {appScreen === 'onboarding' && (
               <main className="flex-1 overflow-y-auto p-4 sm:p-5 flex flex-col justify-center animate-fade-in">
-                <div className="bg-white dark:bg-[#14171F] rounded-2xl p-5 sm:p-6 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-5">
+                <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-5 sm:p-6 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-5">
                   {profiles.length > 0 && (
                     <button type="button" onClick={() => setAppScreen('profile_select')} className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-zinc-600 dark:text-zinc-400 hover:text-teal-700 dark:hover:text-teal-300">
                       <ChevronLeft className="w-4 h-4" />
@@ -2944,7 +3149,7 @@
                     <div className="w-11 h-11 rounded-xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-800/60 flex items-center justify-center text-teal-700 dark:text-teal-300 mb-3">
                       <GraduationCap className="w-5 h-5" />
                     </div>
-                    <h2 className="text-[1.2rem] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+                    <h2 className="font-editorial text-[1.35rem] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
                       {profiles.length > 0 ? `Yeni Profil (${profiles.length + 1}/${MAX_PROFILES})` : 'Profilini Oluştur'}
                     </h2>
                     <p className="text-[0.8rem] text-zinc-500 dark:text-zinc-400 leading-relaxed">
@@ -2961,19 +3166,19 @@
                         value={profileNameInput}
                         onChange={(e) => setProfileNameInput(e.target.value)}
                         placeholder="Örn: Emrullah, Zeynep..."
-                        className="w-full h-11 px-3.5 rounded-xl bg-[#F7F8FA] dark:bg-[#0E1015] border border-zinc-200 dark:border-zinc-700 text-[0.9rem] font-medium text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                        className="w-full h-11 px-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#121312] border border-zinc-200 dark:border-zinc-700 text-[0.9rem] font-medium text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
                       />
                     </div>
 
                     <div className="space-y-1.5">
                       <label className="text-[0.75rem] font-semibold text-zinc-700 dark:text-zinc-300 block">Varsayılan Hitap Tercihi</label>
-                      <div className="grid grid-cols-2 gap-1.5 p-1 bg-zinc-100 dark:bg-[#0E1015] rounded-xl border border-zinc-200/70 dark:border-zinc-800">
-                        <button type="button" onClick={() => setProfileFemInput(false)} className={`h-9 rounded-lg text-[0.8rem] font-semibold transition-colors ${!profileFemInput ? 'bg-white dark:bg-[#1A1E28] text-zinc-900 dark:text-zinc-50 shadow-sm' : 'text-zinc-500 dark:text-zinc-400'}`}>Eril (ـكَ)</button>
-                        <button type="button" onClick={() => setProfileFemInput(true)} className={`h-9 rounded-lg text-[0.8rem] font-semibold transition-colors ${profileFemInput ? 'bg-white dark:bg-[#1A1E28] text-zinc-900 dark:text-zinc-50 shadow-sm' : 'text-zinc-500 dark:text-zinc-400'}`}>Dişil (ـكِ)</button>
+                      <div className="grid grid-cols-2 gap-1.5 p-1 bg-zinc-100 dark:bg-[#121312] rounded-xl border border-[#E9E7E0] dark:border-zinc-800">
+                        <button type="button" onClick={() => setProfileFemInput(false)} className={`h-9 rounded-lg text-[0.8rem] font-semibold transition-colors ${!profileFemInput ? 'bg-white dark:bg-[#232523] text-zinc-900 dark:text-zinc-50 shadow-sm' : 'text-zinc-500 dark:text-zinc-400'}`}>Eril (ـكَ)</button>
+                        <button type="button" onClick={() => setProfileFemInput(true)} className={`h-9 rounded-lg text-[0.8rem] font-semibold transition-colors ${profileFemInput ? 'bg-white dark:bg-[#232523] text-zinc-900 dark:text-zinc-50 shadow-sm' : 'text-zinc-500 dark:text-zinc-400'}`}>Dişil (ـكِ)</button>
                       </div>
                     </div>
 
-                    <div className="bg-[#F7F8FA] dark:bg-[#1A1E28]/70 border border-zinc-200/80 dark:border-zinc-800 rounded-xl p-3 flex items-center gap-3">
+                    <div className="bg-[#F3F2ED] dark:bg-[#232523]/70 border border-[#E6E4DD] dark:border-zinc-800 rounded-xl p-3 flex items-center gap-3">
                       <Clock className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
                       <div className="text-[0.74rem] text-zinc-600 dark:text-zinc-300 leading-snug">
                         <span className="font-semibold text-zinc-900 dark:text-zinc-100 block">Günlük Hedef: 15 Dakika · 50 Aşama</span>
@@ -2993,10 +3198,10 @@
             {/* EKRAN 2: MOD SEÇİMİ */}
             {appScreen === 'mode_select' && profile && (
               <main className="flex-1 overflow-y-auto p-4 space-y-3.5 flex flex-col justify-center animate-fade-in">
-                <div className="bg-white dark:bg-[#14171F] rounded-2xl p-4 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex items-center justify-between gap-3">
+                <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-4 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex items-center justify-between gap-3">
                   <div>
                     <p className="text-[0.74rem] font-semibold text-teal-700 dark:text-teal-400">Selamünaleyküm, {profile.name}</p>
-                    <h2 className="text-[1.05rem] font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mt-0.5">Çalışma Modunu Seç</h2>
+                    <h2 className="font-editorial text-[1.25rem] font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mt-0.5">Çalışma Modunu Seç</h2>
                   </div>
                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/50 shrink-0">
                     <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400" />
@@ -3025,7 +3230,7 @@
                     <span className="px-2.5 py-1 rounded-md bg-white/15 text-teal-50 text-[0.65rem] font-bold tracking-wide uppercase">Önerilen · 15 Dk</span>
                   </div>
                   <div>
-                    <h3 className="text-[1.0625rem] font-bold tracking-tight">Otomatik Gelişim Modu</h3>
+                    <h3 className="font-editorial text-[1.22rem] font-bold tracking-tight">Otomatik Gelişim Modu</h3>
                     <p className="text-[0.8rem] text-teal-100/90 mt-1 leading-relaxed">Kolaydan zora 50 aşama, 10 mini diyalog, cümle kurma, %100 ustalık sınavı ve devam zinciri.</p>
                   </div>
                   <div className="pt-3 border-t border-white/15 flex items-center justify-between text-[0.74rem] font-medium">
@@ -3034,13 +3239,13 @@
                   </div>
                 </button>
 
-                <button onClick={() => setAppScreen('free')} className="w-full text-left bg-white dark:bg-[#14171F] rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-teal-600/50 space-y-3.5 transition-colors active:scale-[0.99]">
+                <button onClick={() => setAppScreen('free')} className="w-full text-left bg-white dark:bg-[#1A1B1A] rounded-2xl p-5 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-teal-600/50 space-y-3.5 transition-colors active:scale-[0.99]">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-[#1A1E28] border border-zinc-200/70 dark:border-zinc-700/70 flex items-center justify-center text-teal-700 dark:text-teal-400"><Compass className="w-5 h-5" /></div>
+                    <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-[#232523] border border-[#E9E7E0] dark:border-zinc-700/70 flex items-center justify-center text-teal-700 dark:text-teal-400"><Compass className="w-5 h-5" /></div>
                     <span className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-[0.65rem] font-bold tracking-wide uppercase">Kısıtlamasız</span>
                   </div>
                   <div>
-                    <h3 className="text-[1.0625rem] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">Serbest Mod</h3>
+                    <h3 className="font-editorial text-[1.22rem] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">Serbest Mod</h3>
                     <p className="text-[0.8rem] text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
                       Pratik & SRS, çok yönlü test & cümle kurma, kırık mealler, 10 diyalog, laboratuvar ve {FULL_DICTIONARY.length} kelimelik köklü sözlük.
                     </p>
@@ -3050,24 +3255,24 @@
                     <span className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-400 font-semibold">Serbest Çalış <ChevronRight className="w-4 h-4" /></span>
                   </div>
                 </button>
-                {/* Hızlı Erişim: Kısa Gramer & PWA Yükle */}
+                {/* Hızlı Erişim: Kısa Gramer (24) & Tema / Font */}
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     onClick={() => { setActiveTab('lab'); setLabSubTab('grammar'); setAppScreen('free'); }}
-                    className="bg-white dark:bg-[#14171F] hover:border-teal-500 rounded-2xl p-3.5 border border-zinc-200/80 dark:border-zinc-800 text-left space-y-1 transition-colors active:scale-[0.99]"
+                    className="bg-white dark:bg-[#1A1B1A] hover:border-teal-500 rounded-2xl p-3.5 border border-[#E6E4DD] dark:border-zinc-800 text-left space-y-1 transition-colors active:scale-[0.99]"
                   >
                     <BookMarked className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                    <div className="text-[0.8rem] font-bold text-zinc-900 dark:text-zinc-50">Kısa Gramer (12)</div>
+                    <div className="text-[0.8rem] font-bold text-zinc-900 dark:text-zinc-50">Kısa Gramer (24)</div>
                     <div className="text-[0.67rem] text-zinc-500 dark:text-zinc-400">Basit kurallar & örnekler</div>
                   </button>
 
                   <button
-                    onClick={handleInstallPwa}
-                    className="bg-white dark:bg-[#14171F] hover:border-teal-500 rounded-2xl p-3.5 border border-zinc-200/80 dark:border-zinc-800 text-left space-y-1 transition-colors active:scale-[0.99]"
+                    onClick={() => setShowAppearanceModal(true)}
+                    className="bg-white dark:bg-[#1A1B1A] hover:border-teal-500 rounded-2xl p-3.5 border border-[#E6E4DD] dark:border-zinc-800 text-left space-y-1 transition-colors active:scale-[0.99]"
                   >
-                    <Download className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                    <div className="text-[0.8rem] font-bold text-zinc-900 dark:text-zinc-50">{isPwaInstalled ? 'Uygulama Kurulu' : 'Uygulamayı Yükle'}</div>
-                    <div className="text-[0.67rem] text-zinc-500 dark:text-zinc-400">Ana ekrana ekle (PWA)</div>
+                    <Palette className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                    <div className="text-[0.8rem] font-bold text-zinc-900 dark:text-zinc-50">Tema & Font</div>
+                    <div className="text-[0.67rem] text-zinc-500 dark:text-zinc-400">6 renk · 8 Arapça hat</div>
                   </button>
                 </div>
 
@@ -3077,11 +3282,11 @@
             {/* EKRAN 3: OTOMATİK GELİŞİM PANELİ */}
             {appScreen === 'auto_hub' && profile && (
               <main className="flex-1 overflow-y-auto p-4 space-y-3.5 scroll-smooth animate-fade-in">
-                <div className="bg-white dark:bg-[#14171F] rounded-2xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-4">
+                <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-4 sm:p-5 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span className="text-[0.68rem] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">Bugünkü Hedef · {formatDateShortTR(todayKey)}</span>
-                      <h2 className="text-[1.0625rem] font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mt-0.5">
+                      <h2 className="font-editorial text-[1.22rem] font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mt-0.5">
                         Aşama {autoProgress.currentStage}: {CURRICULUM_STAGES[autoProgress.currentStage - 1]?.subtitle}
                       </h2>
                     </div>
@@ -3116,7 +3321,7 @@
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
-                  <button onClick={openSrsFromHub} className="bg-white dark:bg-[#14171F] rounded-2xl p-3.5 border border-zinc-200/80 dark:border-zinc-800 text-left space-y-1.5 hover:border-amber-400 transition-colors">
+                  <button onClick={openSrsFromHub} className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-3.5 border border-[#E6E4DD] dark:border-zinc-800 text-left space-y-1.5 hover:border-amber-400 transition-colors">
                     <div className="flex items-center justify-between">
                       <Repeat className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                       <span className="text-[0.72rem] font-bold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 tabular-nums">{dueSrsPatterns.length}</span>
@@ -3125,7 +3330,7 @@
                     <div className="text-[0.68rem] text-zinc-500 dark:text-zinc-400">SRS 3-7-14g akışı</div>
                   </button>
 
-                  <button onClick={() => { setActiveTab('lab'); setLabSubTab('dialogues'); setActiveDialogueId(null); setAppScreen('free'); }} className="bg-white dark:bg-[#14171F] rounded-2xl p-3.5 border border-zinc-200/80 dark:border-zinc-800 text-left space-y-1.5 hover:border-teal-500 transition-colors">
+                  <button onClick={() => { setActiveTab('lab'); setLabSubTab('dialogues'); setActiveDialogueId(null); setAppScreen('free'); }} className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-3.5 border border-[#E6E4DD] dark:border-zinc-800 text-left space-y-1.5 hover:border-teal-500 transition-colors">
                     <div className="flex items-center justify-between">
                       <MessageCircle className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                       <span className="text-[0.72rem] font-bold px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 tabular-nums">{completedDialogues.length}/10</span>
@@ -3135,22 +3340,22 @@
                   </button>
                 </div>
 
-                <div className="bg-white dark:bg-[#14171F] rounded-2xl p-4 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-3.5">
+                <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-4 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-3.5">
                   <div className="flex items-center justify-between">
                     <h3 className="text-[0.85rem] font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-1.5"><Calendar className="w-4 h-4 text-teal-700 dark:text-teal-400" /><span>Devam Zinciri</span></h3>
                     <span className="text-[0.7rem] font-medium text-zinc-500 dark:text-zinc-400">Son 21 Gün</span>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/70 dark:border-zinc-800 rounded-xl p-2.5 text-center">
+                    <div className="bg-[#F3F2ED] dark:bg-[#232523] border border-[#E9E7E0] dark:border-zinc-800 rounded-xl p-2.5 text-center">
                       <div className="text-[1.05rem] font-bold text-zinc-900 dark:text-zinc-50 flex items-center justify-center gap-1 tabular-nums"><Flame className="w-4 h-4 text-amber-500" /><span>{streaks.current}</span></div>
                       <div className="text-[0.65rem] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">Güncel Seri</div>
                     </div>
-                    <div className="bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/70 dark:border-zinc-800 rounded-xl p-2.5 text-center">
+                    <div className="bg-[#F3F2ED] dark:bg-[#232523] border border-[#E9E7E0] dark:border-zinc-800 rounded-xl p-2.5 text-center">
                       <div className="text-[1.05rem] font-bold text-zinc-900 dark:text-zinc-50 flex items-center justify-center gap-1 tabular-nums"><Trophy className="w-4 h-4 text-teal-600 dark:text-teal-400" /><span>{streaks.longest}</span></div>
                       <div className="text-[0.65rem] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">En Uzun Seri</div>
                     </div>
-                    <div className="bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/70 dark:border-zinc-800 rounded-xl p-2.5 text-center">
+                    <div className="bg-[#F3F2ED] dark:bg-[#232523] border border-[#E9E7E0] dark:border-zinc-800 rounded-xl p-2.5 text-center">
                       <div className="text-[1.05rem] font-bold text-zinc-900 dark:text-zinc-50 tabular-nums">{totalMinutesAllTime} dk</div>
                       <div className="text-[0.65rem] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">Toplam Süre</div>
                     </div>
@@ -3171,7 +3376,7 @@
                           key={dKey}
                           onClick={() => setSelectedCalendarDate(dKey)}
                           className={`py-1.5 px-1 rounded-lg flex flex-col items-center justify-center border text-center transition-transform active:scale-95 ${
-                            isDone ? 'bg-teal-600 border-teal-600 text-white' : isPartial ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700/70 text-amber-800 dark:text-amber-300' : 'bg-[#F7F8FA] dark:bg-[#1A1E28]/70 border-zinc-200/70 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
+                            isDone ? 'bg-teal-600 border-teal-600 text-white' : isPartial ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700/70 text-amber-800 dark:text-amber-300' : 'bg-[#F3F2ED] dark:bg-[#232523]/70 border-[#E9E7E0] dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
                           } ${isSelected ? 'ring-2 ring-teal-600 ring-offset-1 dark:ring-offset-[#14171F]' : ''} ${isToday && !isDone ? 'border-teal-600 font-bold' : ''}`}
                         >
                           <span className="text-[0.7rem] font-bold leading-none tabular-nums">{dayNum}</span>
@@ -3184,7 +3389,7 @@
                   {(() => {
                     const selRec = autoProgress.dailyHistory[selectedCalendarDate];
                     return (
-                      <div className="bg-[#F7F8FA] dark:bg-[#1A1E28]/80 border border-zinc-200/70 dark:border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2 text-[0.74rem]">
+                      <div className="bg-[#F3F2ED] dark:bg-[#232523]/80 border border-[#E9E7E0] dark:border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2 text-[0.74rem]">
                         <div>
                           <div className="font-semibold text-zinc-900 dark:text-zinc-100">{formatDateFullTR(selectedCalendarDate)}</div>
                           <div className="text-zinc-500 dark:text-zinc-400 text-[0.7rem] mt-0.5">
@@ -3203,7 +3408,7 @@
                   })()}
                 </div>
 
-                <div className="bg-white dark:bg-[#14171F] rounded-2xl p-4 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-2.5">
+                <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-4 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-2.5">
                   <h3 className="text-[0.85rem] font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-1.5">
                     <BarChart3 className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                     <span>Kategori Ustalığı</span>
@@ -3223,7 +3428,7 @@
                   </div>
                 </div>
 
-                <div className="bg-white dark:bg-[#14171F] rounded-2xl p-4 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-3">
+                <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-4 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-[0.85rem] font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400" /><span>50 Aşamalık Müfredat</span></h3>
                     <span className="text-[0.7rem] font-semibold text-teal-700 dark:text-teal-400 tabular-nums">{autoProgress.completedStages.length}/50 Tamamlandı</span>
@@ -3242,25 +3447,27 @@
                             disabled={isLocked}
                             onClick={() => startOrResumeStage(st.stageNum)}
                             className={`w-full p-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-colors ${
-                              isCurrent ? 'bg-teal-50/70 dark:bg-teal-950/35 border-teal-600/60 dark:border-teal-500/60' : isCompleted ? 'bg-[#F7F8FA] dark:bg-[#1A1E28]/80 border-zinc-200/80 dark:border-zinc-800' : 'bg-[#F7F8FA]/60 dark:bg-[#14171F] border-zinc-200/50 dark:border-zinc-800/60 opacity-50 cursor-not-allowed'
+                              isCurrent ? 'bg-teal-50/70 dark:bg-teal-950/35 border-teal-600/60 dark:border-teal-500/60' : isCompleted ? 'bg-[#F3F2ED] dark:bg-[#232523]/80 border-[#E6E4DD] dark:border-zinc-800' : 'bg-[#F3F2ED]/60 dark:bg-[#1A1B1A] border-zinc-200/50 dark:border-zinc-800/60 opacity-50 cursor-not-allowed'
                             }`}
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-[0.78rem] shrink-0 ${
-                                isCompleted ? 'bg-teal-600 text-white' : isCurrent ? 'bg-teal-700 text-white' : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-500'
+                              <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-[0.75rem] shrink-0 border ${
+                                isCompleted
+                                  ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border-zinc-900 dark:border-zinc-100'
+                                  : isCurrent
+                                    ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 border-2 border-zinc-900 dark:border-zinc-100'
+                                    : 'bg-transparent border-zinc-300 dark:border-zinc-700 text-zinc-400'
                               }`}>
                                 {isCompleted ? <Check className="w-4 h-4 stroke-[2.5]" /> : isLocked ? <Lock className="w-3.5 h-3.5" /> : st.stageNum}
                               </div>
                               <div className="min-w-0">
-                                <div className="text-[0.8125rem] font-semibold text-zinc-900 dark:text-zinc-100 truncate">Aşama {st.stageNum} · {st.subtitle}</div>
-                                <div className="text-[0.6875rem] text-zinc-500 dark:text-zinc-400">5 Kalıp · {isCompleted ? 'Ustalaşıldı (%100)' : isCurrent ? 'Aktif Aşama' : 'Kilitli'}</div>
+                                <div className="text-[0.84rem] font-semibold text-zinc-900 dark:text-zinc-100 truncate">Aşama {st.stageNum} · {st.subtitle}</div>
+                                <div className="text-[0.68rem] text-zinc-500 dark:text-zinc-400">5 kalıp · {isCompleted ? 'tamamlandı' : isCurrent ? 'burada · aktif' : 'kilitli'}</div>
                               </div>
                             </div>
-                            {!isLocked && (
-                              <span className={`px-2.5 py-1 rounded-lg text-[0.7rem] font-semibold shrink-0 ${isCurrent ? 'bg-teal-700 text-white' : 'bg-white dark:bg-[#14171F] border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300'}`}>
-                                {isCurrent ? 'Çalış' : 'Tekrar'}
-                              </span>
-                            )}
+                            <span dir="rtl" className="font-arabic text-[1.12rem] text-zinc-800 dark:text-zinc-200 shrink-0 max-w-[44%] truncate text-right">
+                              {displayArabic(INITIAL_PATTERNS.find((x) => x.id === st.patternIds[0])?.ar || '', hideTashkeel)}
+                            </span>
                           </button>
 
                           {milestoneDialogue && (
@@ -3289,14 +3496,14 @@
             {/* EKRAN 4: OTOMATİK ANTRENMAN OTURUMU */}
             {appScreen === 'auto_session' && activeSession && (
               <main className="flex-1 overflow-y-auto p-4 flex flex-col justify-between gap-3.5 animate-fade-in">
-                <div className="bg-white dark:bg-[#14171F] rounded-2xl p-3 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-2.5 shrink-0">
+                <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-3 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-2.5 shrink-0">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
                       <span className="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border border-teal-200/70 text-[0.72rem] font-bold">Aşama {activeSession.stageNum}/50</span>
                       <button
                         onClick={() => setIsTimerPaused((p) => !p)}
                         className={`px-2.5 py-1 rounded-lg text-[0.72rem] font-semibold tabular-nums flex items-center gap-1 border ${
-                          todayRecord.completed ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-[#F7F8FA] dark:bg-[#1A1E28] text-zinc-700 dark:text-zinc-200 border-zinc-200/80 dark:border-zinc-700'
+                          todayRecord.completed ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-[#F3F2ED] dark:bg-[#232523] text-zinc-700 dark:text-zinc-200 border-[#E6E4DD] dark:border-zinc-700'
                         }`}
                       >
                         {isTimerPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
@@ -3306,7 +3513,7 @@
                     <button onClick={() => { setIsTimerPaused(true); setAppScreen('auto_hub'); }} className="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-[0.7rem] font-semibold">Kaydet & Çık</button>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-1 p-1 bg-zinc-100 dark:bg-[#0E1015] rounded-xl text-center">
+                  <div className="grid grid-cols-3 gap-1 p-1 bg-zinc-100 dark:bg-[#121312] rounded-xl text-center">
                     {[
                       { id: 'learn', label: '1. Keşfet' },
                       { id: 'practice', label: '2. Pekiştir' },
@@ -3315,7 +3522,7 @@
                       const active = activeSession.phase === step.id;
                       const done = (step.id === 'learn' && activeSession.phase !== 'learn') || (step.id === 'practice' && activeSession.phase === 'exam');
                       return (
-                        <div key={step.id} className={`py-1.5 rounded-lg text-[0.6875rem] font-semibold ${active ? 'bg-white dark:bg-[#1A1E28] text-teal-700 dark:text-teal-300 shadow-sm font-bold' : done ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400 dark:text-zinc-500'}`}>
+                        <div key={step.id} className={`py-1.5 rounded-lg text-[0.6875rem] font-semibold ${active ? 'bg-white dark:bg-[#232523] text-teal-700 dark:text-teal-300 shadow-sm font-bold' : done ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400 dark:text-zinc-500'}`}>
                           {done ? '✓ ' : ''}{step.label}
                         </div>
                       );
@@ -3329,7 +3536,7 @@
                   const isFav = favoriteIds.includes(pattern.id);
                   return (
                     <div className="flex-1 flex flex-col justify-between gap-3">
-                      <div className="flex-1 bg-white dark:bg-[#14171F] rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col justify-between space-y-4">
+                      <div className="flex-1 bg-white dark:bg-[#1A1B1A] rounded-2xl p-5 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col justify-between space-y-4">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[0.72rem] font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-md">Kalıp {activeSession.learnIndex + 1} / {activeStagePatterns.length}</span>
                           <div className="flex gap-1.5">
@@ -3351,7 +3558,7 @@
                           <div className="text-[0.68rem] font-medium text-zinc-400 text-center">Kelime kelime dinlemek için dokunun</div>
                           <div dir="rtl" className="flex flex-wrap justify-center gap-1.5">
                             {pattern.words?.map((item, idx) => (
-                              <button key={idx} onClick={() => playAudio(item.w, 0.85)} className="bg-[#F7F8FA] hover:bg-teal-50/70 dark:bg-[#1A1E28] border border-zinc-200/80 dark:border-zinc-700/80 rounded-xl px-3 py-1.5 flex flex-col items-center min-w-[4.5rem] active:scale-95">
+                              <button key={idx} onClick={() => playAudio(item.w, 0.85)} className="bg-[#F3F2ED] hover:bg-teal-50/70 dark:bg-[#232523] border border-[#E6E4DD] dark:border-zinc-700/80 rounded-xl px-3 py-1.5 flex flex-col items-center min-w-[4.5rem] active:scale-95">
                                 <span className="text-[1rem] font-bold font-arabic text-zinc-900 dark:text-zinc-100">{displayArabic(item.w, hideTashkeel)}</span>
                                 <span dir="ltr" className="text-[0.65rem] font-medium text-zinc-600 dark:text-zinc-400">{item.m}</span>
                               </button>
@@ -3404,7 +3611,7 @@
 
                   return (
                     <div className="flex-1 flex flex-col gap-3">
-                      <div className="grid grid-cols-4 gap-1 p-1 bg-white dark:bg-[#14171F] border border-zinc-200/80 dark:border-zinc-800 rounded-xl text-[0.68rem] font-semibold">
+                      <div className="grid grid-cols-4 gap-1 p-1 bg-white dark:bg-[#1A1B1A] border border-[#E6E4DD] dark:border-zinc-800 rounded-xl text-[0.68rem] font-semibold">
                         {[
                           { id: 'tr_to_ar', label: 'TR → AR' },
                           { id: 'ar_to_tr', label: 'AR → TR' },
@@ -3432,7 +3639,7 @@
                           nextLabel="Sonraki Pekiştirme"
                         />
                       ) : (
-                        <div className="bg-white dark:bg-[#14171F] rounded-2xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-4">
+                        <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-4 sm:p-5 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-4">
                           <div className="flex items-center justify-between text-[0.72rem] font-semibold">
                             <span className="text-zinc-500 dark:text-zinc-400">Kalan: <strong className="text-zinc-900 dark:text-zinc-100">{activeSession.practiceQueue.length}</strong></span>
                             <button onClick={() => playAudio(targetGendered.ar, 0.9)} className="h-8 px-2.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/70 flex items-center gap-1">
@@ -3440,7 +3647,7 @@
                             </button>
                           </div>
 
-                          <div className="bg-[#F7F8FA] dark:bg-[#1A1E28] rounded-xl p-4 text-center border border-zinc-200/70 dark:border-zinc-800 space-y-2">
+                          <div className="bg-[#F3F2ED] dark:bg-[#232523] rounded-xl p-4 text-center border border-[#E9E7E0] dark:border-zinc-800 space-y-2">
                             {sessionPracticeMode === 'tr_to_ar' && (
                               <>
                                 <span className="text-[0.64rem] font-semibold text-zinc-400 uppercase tracking-wider block">Doğru Arapça Kalıbı Seç</span>
@@ -3472,7 +3679,7 @@
                               const optGendered = getPatternByGender(opt, showFemMode);
                               const isCorrect = opt.id === targetPattern.id;
                               const isChosen = sessionSelectedOptionId === opt.id;
-                              let cls = 'bg-white hover:bg-[#F7F8FA] dark:bg-[#14171F] dark:hover:bg-[#1A1E28] border-zinc-200/90 dark:border-zinc-800';
+                              let cls = 'bg-white hover:bg-[#F3F2ED] dark:bg-[#1A1B1A] dark:hover:bg-[#1A1E28] border-zinc-200/90 dark:border-zinc-800';
                               if (sessionSelectedOptionId !== null) {
                                 if (isCorrect) cls = 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500';
                                 else if (isChosen) cls = 'bg-rose-50 dark:bg-rose-950/50 border-rose-500';
@@ -3526,7 +3733,7 @@
 
                     return (
                       <div className="flex-1 flex flex-col justify-center">
-                        <div className="bg-white dark:bg-[#14171F] rounded-2xl p-6 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] text-center space-y-4 animate-fade-in">
+                        <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-6 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] text-center space-y-4 animate-fade-in">
                           <div className={`w-14 h-14 mx-auto rounded-2xl flex items-center justify-center ${passed ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/70' : 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/70'}`}>
                             {passed ? <Award className="w-7 h-7" /> : <AlertCircle className="w-7 h-7" />}
                           </div>
@@ -3594,13 +3801,13 @@
 
                   return (
                     <div className="flex-1 flex flex-col justify-between gap-3">
-                      <div className="bg-white dark:bg-[#14171F] rounded-2xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-4">
+                      <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-4 sm:p-5 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-4">
                         <div className="flex items-center justify-between text-[0.72rem] font-semibold">
                           <span className="px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200/70">Ustalık Sınavı · Soru {activeSession.examIndex + 1}/5</span>
                           <span className="text-zinc-500 dark:text-zinc-400 tabular-nums">Hata: {activeSession.examWrongIds.length}</span>
                         </div>
 
-                        <div className="bg-[#F7F8FA] dark:bg-[#1A1E28] rounded-xl p-4 text-center border border-zinc-200/70 dark:border-zinc-800">
+                        <div className="bg-[#F3F2ED] dark:bg-[#232523] rounded-xl p-4 text-center border border-[#E9E7E0] dark:border-zinc-800">
                           <p className="text-[1.0625rem] font-bold text-zinc-900 dark:text-zinc-50">"{examPattern.tr}"</p>
                         </div>
 
@@ -3609,7 +3816,7 @@
                             const optGendered = getPatternByGender(opt, showFemMode);
                             const isCorrect = opt.id === examPattern.id;
                             const isChosen = sessionSelectedOptionId === opt.id;
-                            let cls = 'bg-white hover:bg-[#F7F8FA] dark:bg-[#14171F] dark:hover:bg-[#1A1E28] border-zinc-200/90 dark:border-zinc-800';
+                            let cls = 'bg-white hover:bg-[#F3F2ED] dark:bg-[#1A1B1A] dark:hover:bg-[#1A1E28] border-zinc-200/90 dark:border-zinc-800';
                             if (sessionSelectedOptionId !== null) {
                               if (isCorrect) cls = 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500';
                               else if (isChosen) cls = 'bg-rose-50 dark:bg-rose-950/50 border-rose-500';
@@ -3690,7 +3897,7 @@
                             key={cat.id}
                             onClick={() => { setSrsCategory(cat.id); setSrsIndex(0); setIsCardRevealed(false); }}
                             className={`px-3 py-1.5 rounded-lg text-[0.72rem] font-semibold whitespace-nowrap transition-colors ${
-                              srsCategory === cat.id ? 'bg-teal-700 dark:bg-teal-600 text-white' : 'bg-white dark:bg-[#14171F] text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-800'
+                              srsCategory === cat.id ? 'bg-teal-700 dark:bg-teal-600 text-white' : 'bg-white dark:bg-[#1A1B1A] text-zinc-600 dark:text-zinc-300 border border-[#E6E4DD] dark:border-zinc-800'
                             }`}
                           >
                             {cat.name}
@@ -3699,7 +3906,7 @@
                       </div>
 
                       {!currentSrsCard ? (
-                        <div className="flex-1 bg-white dark:bg-[#14171F] rounded-2xl p-8 border border-zinc-200/80 dark:border-zinc-800 flex flex-col items-center justify-center text-center space-y-3">
+                        <div className="flex-1 bg-white dark:bg-[#1A1B1A] rounded-2xl p-8 border border-[#E6E4DD] dark:border-zinc-800 flex flex-col items-center justify-center text-center space-y-3">
                           <CheckCircle2 className="w-10 h-10 text-emerald-500" />
                           <h3 className="text-[1rem] font-bold text-zinc-900 dark:text-zinc-50">
                             {srsCategory === 'srs_due' ? 'Bugünkü tüm tekrarların tamam!' : 'Bu listede henüz kalıp yok.'}
@@ -3711,7 +3918,7 @@
                         </div>
                       ) : (
                         <>
-                          <div className="flex-1 bg-white dark:bg-[#14171F] rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] border border-zinc-200/80 dark:border-zinc-800 p-5 flex flex-col justify-between space-y-4">
+                          <div className="flex-1 bg-white dark:bg-[#1A1B1A] rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] border border-[#E6E4DD] dark:border-zinc-800 p-5 flex flex-col justify-between space-y-4">
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-[0.68rem] font-semibold text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-md">
                                 #{currentSrsCard.id} · {(srsIndex % srsDeck.length) + 1}/{srsDeck.length}
@@ -3740,12 +3947,12 @@
                               <h2 className="text-[1.22rem] leading-snug font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">"{currentSrsCard.tr}"</h2>
 
                               {isCardRevealed ? (
-                                <div className="bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/80 dark:border-zinc-700/80 rounded-xl p-4 space-y-2 animate-fade-in">
+                                <div className="bg-[#F3F2ED] dark:bg-[#232523] border border-[#E6E4DD] dark:border-zinc-700/80 rounded-xl p-4 space-y-2 animate-fade-in">
                                   <p dir="rtl" className="text-[1.8rem] font-bold text-zinc-900 dark:text-zinc-50 font-arabic">{displayArabic(currentSrsGendered.ar, hideTashkeel)}</p>
                                   <p className="text-[0.875rem] font-medium text-teal-700 dark:text-teal-400 italic">{currentSrsGendered.trPron}</p>
                                 </div>
                               ) : (
-                                <div className="py-5 px-3 rounded-xl border border-dashed border-zinc-200 dark:border-zinc-700/80 bg-[#F7F8FA]/70 dark:bg-[#1A1E28]/40">
+                                <div className="py-5 px-3 rounded-xl border border-dashed border-zinc-200 dark:border-zinc-700/80 bg-[#F3F2ED]/70 dark:bg-[#232523]/40">
                                   <p className="text-[0.8rem] font-medium text-zinc-500 dark:text-zinc-400">Önce Arapçasını söyle, sonra görmek ve dinlemek için dokun</p>
                                 </div>
                               )}
@@ -3785,11 +3992,11 @@
                             )}
                           </div>
 
-                          <div className="bg-white dark:bg-[#14171F] rounded-2xl p-2.5 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] shrink-0">
+                          <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-2.5 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] shrink-0">
                             <div className="grid grid-cols-3 gap-2">
                               <button onClick={() => playAudio(currentSrsGendered.ar, 0.95)} className="h-11 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 text-white font-semibold text-[0.76rem] flex items-center justify-center gap-1.5 active:scale-[0.98]"><Volume2 className={`w-4 h-4 ${isSpeaking ? 'animate-speak' : ''}`} /><span>Dinle 1x</span></button>
-                              <button onClick={() => playAudio(currentSrsGendered.ar, 0.6)} className="h-11 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-[#1A1E28] text-zinc-800 dark:text-zinc-200 font-semibold text-[0.76rem] flex items-center justify-center gap-1.5 active:scale-[0.98]"><Volume2 className={`w-4 h-4 ${isSpeaking ? 'animate-speak' : ''}`} /><span>Yavaş 0.6x</span></button>
-                              <button onClick={() => { setIsCardRevealed(false); setSrsIndex((i) => i + 1); }} className="h-11 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-[#1A1E28] text-zinc-800 dark:text-zinc-200 font-semibold text-[0.76rem] flex items-center justify-center gap-1 active:scale-[0.98]"><span>Sonraki</span><ChevronRight className="w-4 h-4" /></button>
+                              <button onClick={() => playAudio(currentSrsGendered.ar, 0.6)} className="h-11 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-[#232523] text-zinc-800 dark:text-zinc-200 font-semibold text-[0.76rem] flex items-center justify-center gap-1.5 active:scale-[0.98]"><Volume2 className={`w-4 h-4 ${isSpeaking ? 'animate-speak' : ''}`} /><span>Yavaş 0.6x</span></button>
+                              <button onClick={() => { setIsCardRevealed(false); setSrsIndex((i) => i + 1); }} className="h-11 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-[#232523] text-zinc-800 dark:text-zinc-200 font-semibold text-[0.76rem] flex items-center justify-center gap-1 active:scale-[0.98]"><span>Sonraki</span><ChevronRight className="w-4 h-4" /></button>
                             </div>
                           </div>
                         </>
@@ -3800,14 +4007,14 @@
                   {/* SEKME 2: TEST, CÜMLE KURMA & 250 LİSTE */}
                   {activeTab === 'patterns' && (
                     <div className="space-y-3.5">
-                      <div className="bg-white dark:bg-[#14171F] rounded-2xl p-3 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-2.5">
-                        <div className="grid grid-cols-3 gap-1 bg-zinc-100 dark:bg-[#0E1015] p-1 rounded-xl">
+                      <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-3 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-2.5">
+                        <div className="grid grid-cols-3 gap-1 bg-[#EFEEE9] dark:bg-[#121312] p-1 rounded-full">
                           {[
                             { id: 'memorize', label: 'Çoklu Test' },
                             { id: 'builder', label: 'Cümle Kur' },
                             { id: 'list', label: '250 Liste' }
                           ].map((sm) => (
-                            <button key={sm.id} onClick={() => { setPatternsSubMode(sm.id); setMemSelectedAnswer(null); }} className={`py-2 rounded-lg text-[0.73rem] font-semibold transition-colors ${patternsSubMode === sm.id ? 'bg-white dark:bg-[#1A1E28] text-zinc-900 dark:text-zinc-50 shadow-sm' : 'text-zinc-500 dark:text-zinc-400'}`}>
+                            <button key={sm.id} onClick={() => { setPatternsSubMode(sm.id); setMemSelectedAnswer(null); }} className={`py-2 rounded-lg text-[0.73rem] font-semibold transition-colors ${patternsSubMode === sm.id ? 'bg-white dark:bg-[#232523] text-zinc-900 dark:text-zinc-50 shadow-sm' : 'text-zinc-500 dark:text-zinc-400'}`}>
                               {sm.label}
                             </button>
                           ))}
@@ -3835,7 +4042,7 @@
                               value={patternListSearch}
                               onChange={(e) => setPatternListSearch(e.target.value)}
                               placeholder="250 kalıp içinde ara..."
-                              className="w-full h-9 pl-9 pr-3 bg-[#F7F8FA] dark:bg-[#0E1015] border border-zinc-200 dark:border-zinc-700 rounded-xl text-[0.8rem] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-teal-600"
+                              className="w-full h-9 pl-9 pr-3 bg-[#FAF9F6] dark:bg-[#121312] border border-zinc-200 dark:border-zinc-700 rounded-xl text-[0.8rem] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-teal-600"
                             />
                           </div>
                         )}
@@ -3846,7 +4053,7 @@
                             { id: 'difficult', name: `⚠ Zor (${difficultIds.length})` },
                             ...CATEGORIES
                           ].map((cat) => (
-                            <button key={cat.id} onClick={() => { setPatternFilterCat(cat.id); setMemSelectedAnswer(null); }} className={`px-3 py-1.5 rounded-lg text-[0.7rem] font-semibold whitespace-nowrap transition-colors ${patternFilterCat === cat.id ? 'bg-teal-700 dark:bg-teal-600 text-white' : 'bg-zinc-100 dark:bg-[#1A1E28] text-zinc-600 dark:text-zinc-300'}`}>
+                            <button key={cat.id} onClick={() => { setPatternFilterCat(cat.id); setMemSelectedAnswer(null); }} className={`px-3 py-1.5 rounded-lg text-[0.7rem] font-semibold whitespace-nowrap transition-colors ${patternFilterCat === cat.id ? 'bg-teal-700 dark:bg-teal-600 text-white' : 'bg-zinc-100 dark:bg-[#232523] text-zinc-600 dark:text-zinc-300'}`}>
                               {cat.name}
                             </button>
                           ))}
@@ -3868,13 +4075,13 @@
                       )}
 
                       {patternsSubMode === 'memorize' && (
-                        <div className="bg-white dark:bg-[#14171F] rounded-2xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-4 animate-fade-in">
+                        <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-4 sm:p-5 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-4 animate-fade-in">
                           <div className="flex justify-between items-center text-[0.74rem] font-semibold">
                             <span className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">Soru #{currentMemQuestion.target.id}</span>
                             <span className="px-2.5 py-1 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/70 tabular-nums">Puan: {memScore}</span>
                           </div>
 
-                          <div className="bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/70 dark:border-zinc-800 rounded-xl p-4 text-center space-y-2">
+                          <div className="bg-[#F3F2ED] dark:bg-[#232523] border border-[#E9E7E0] dark:border-zinc-800 rounded-xl p-4 text-center space-y-2">
                             {memQuizType === 'tr_to_ar' && (
                               <p className="text-[1.0625rem] font-bold text-zinc-900 dark:text-zinc-50 leading-relaxed">"{currentMemQuestion.target.tr}"</p>
                             )}
@@ -3906,7 +4113,7 @@
                               const optGendered = getPatternByGender(opt, showFemMode);
                               const isCorrect = opt.id === currentMemQuestion.target.id;
                               const isChosen = memSelectedAnswer === opt.id;
-                              let cls = 'bg-white hover:bg-[#F7F8FA] dark:bg-[#14171F] dark:hover:bg-[#1A1E28] border-zinc-200/90 dark:border-zinc-800';
+                              let cls = 'bg-white hover:bg-[#F3F2ED] dark:bg-[#1A1B1A] dark:hover:bg-[#1A1E28] border-zinc-200/90 dark:border-zinc-800';
                               if (memSelectedAnswer !== null) {
                                 if (isCorrect) cls = 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500';
                                 else if (isChosen) cls = 'bg-rose-50 dark:bg-rose-950/50 border-rose-500';
@@ -3950,7 +4157,7 @@
                             const g = getPatternByGender(p, showFemMode);
                             const isFav = favoriteIds.includes(p.id);
                             return (
-                              <div key={p.id} className="bg-white dark:bg-[#14171F] rounded-2xl p-4 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-2">
+                              <div key={p.id} className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-4 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-2">
                                 <div className="flex justify-between items-center gap-2">
                                   <span className="text-[0.6875rem] font-semibold text-zinc-400 dark:text-zinc-500">#{p.id}</span>
                                   <div className="flex items-center gap-1.5">
@@ -3977,7 +4184,7 @@
                   {/* SEKME 3: KIRIK MEAL */}
                   {activeTab === 'broken' && (
                     <div className="space-y-3.5">
-                      <div className="bg-white/95 dark:bg-[#14171F]/95 backdrop-blur-md rounded-2xl p-3.5 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-2.5 sticky top-0 z-10">
+                      <div className="bg-white/95 dark:bg-[#1A1B1A]/95 backdrop-blur-md rounded-2xl p-3.5 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-2.5 sticky top-0 z-10">
                         <div className="flex items-center justify-between gap-2">
                           <h2 className="text-[0.82rem] font-bold text-zinc-900 dark:text-zinc-100">Kırık Meal ({filteredBrokenPatterns.length})</h2>
                           <button onClick={() => setHideBrokenTr(!hideBrokenTr)} className="h-8 px-2.5 rounded-lg bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-[0.7rem] font-semibold flex items-center gap-1.5">
@@ -3993,7 +4200,7 @@
                             value={brokenSearch}
                             onChange={(e) => setBrokenSearch(e.target.value)}
                             placeholder="Cümle veya kelime ara..."
-                            className="w-full h-10 pl-9 pr-3 bg-[#F7F8FA] dark:bg-[#0E1015] border border-zinc-200 dark:border-zinc-700 rounded-xl text-[0.8125rem] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-teal-600"
+                            className="w-full h-10 pl-9 pr-3 bg-[#FAF9F6] dark:bg-[#121312] border border-zinc-200 dark:border-zinc-700 rounded-xl text-[0.8125rem] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-teal-600"
                           />
                         </div>
 
@@ -4003,7 +4210,7 @@
                             { id: 'difficult', name: `⚠ Zor (${difficultIds.length})` },
                             ...CATEGORIES
                           ].map((cat) => (
-                            <button key={cat.id} onClick={() => setBrokenCatFilter(cat.id)} className={`px-3 py-1.5 rounded-lg text-[0.7rem] font-semibold whitespace-nowrap transition-colors ${brokenCatFilter === cat.id ? 'bg-teal-700 dark:bg-teal-600 text-white' : 'bg-zinc-100 dark:bg-[#1A1E28] text-zinc-600 dark:text-zinc-300'}`}>
+                            <button key={cat.id} onClick={() => setBrokenCatFilter(cat.id)} className={`px-3 py-1.5 rounded-lg text-[0.7rem] font-semibold whitespace-nowrap transition-colors ${brokenCatFilter === cat.id ? 'bg-teal-700 dark:bg-teal-600 text-white' : 'bg-zinc-100 dark:bg-[#232523] text-zinc-600 dark:text-zinc-300'}`}>
                               {cat.name}
                             </button>
                           ))}
@@ -4013,7 +4220,7 @@
                       {filteredBrokenPatterns.map((p) => {
                         const isFav = favoriteIds.includes(p.id);
                         return (
-                          <div key={p.id} className="bg-white dark:bg-[#14171F] rounded-2xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3">
+                          <div key={p.id} className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-4 sm:p-5 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3">
                             <div className="flex justify-between items-center gap-2">
                               <span className="text-[0.6875rem] font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded-md">#{p.id}</span>
                               <div className="flex items-center gap-1.5">
@@ -4032,7 +4239,7 @@
 
                             <div dir="rtl" className="flex flex-wrap gap-1.5 pt-3 border-t border-zinc-100 dark:border-zinc-800">
                               {p.words?.map((item, idx) => (
-                                <button key={idx} onClick={() => playAudio(item.w, 0.85)} className="bg-[#F7F8FA] hover:bg-teal-50/70 dark:bg-[#1A1E28] border border-zinc-200/80 dark:border-zinc-700/80 rounded-xl px-3 py-1.5 flex flex-col items-center min-w-[4.75rem] active:scale-95">
+                                <button key={idx} onClick={() => playAudio(item.w, 0.85)} className="bg-[#F3F2ED] hover:bg-teal-50/70 dark:bg-[#232523] border border-[#E6E4DD] dark:border-zinc-700/80 rounded-xl px-3 py-1.5 flex flex-col items-center min-w-[4.75rem] active:scale-95">
                                   <span className="text-[1.0625rem] font-bold font-arabic text-zinc-900 dark:text-zinc-100">{displayArabic(item.w, hideTashkeel)}</span>
                                   <span dir="ltr" className={`text-[0.6875rem] font-medium text-zinc-600 dark:text-zinc-400 mt-0.5 ${hideBrokenTr ? 'blur-sm select-none' : ''}`}>{item.m}</span>
                                 </button>
@@ -4049,12 +4256,12 @@
                   {/* SEKME 4: 10 MİNİ DİYALOG & LABORATUVAR */}
                   {activeTab === 'lab' && (
                     <div className="space-y-3.5">
-                      <div className="grid grid-cols-3 gap-1 bg-white dark:bg-[#14171F] p-1 rounded-xl border border-zinc-200/80 dark:border-zinc-800">
+                      <div className="grid grid-cols-3 gap-1 bg-[#EFEEE9] dark:bg-[#1A1B1A] p-1 rounded-full border border-[#E6E4DD] dark:border-zinc-800">
                         <button onClick={() => setLabSubTab('dialogues')} className={`py-2 rounded-lg text-[0.72rem] font-semibold flex items-center justify-center gap-1 transition-colors ${labSubTab === 'dialogues' ? 'bg-teal-700 text-white' : 'text-zinc-600 dark:text-zinc-400'}`}>
                           <MessageCircle className="w-3.5 h-3.5" /><span>Diyalog ({completedDialogues.length}/10)</span>
                         </button>
                         <button onClick={() => setLabSubTab('grammar')} className={`py-2 rounded-lg text-[0.72rem] font-semibold flex items-center justify-center gap-1 transition-colors ${labSubTab === 'grammar' ? 'bg-teal-700 text-white' : 'text-zinc-600 dark:text-zinc-400'}`}>
-                          <BookMarked className="w-3.5 h-3.5" /><span>Gramer (12)</span>
+                          <BookMarked className="w-3.5 h-3.5" /><span>Gramer (24)</span>
                         </button>
                         <button onClick={() => setLabSubTab('lab')} className={`py-2 rounded-lg text-[0.72rem] font-semibold flex items-center justify-center gap-1 transition-colors ${labSubTab === 'lab' ? 'bg-teal-700 text-white' : 'text-zinc-600 dark:text-zinc-400'}`}>
                           <Sliders className="w-3.5 h-3.5" /><span>Lab</span>
@@ -4078,7 +4285,7 @@
                             {MINI_DIALOGUES.map((d) => {
                               const done = completedDialogues.includes(d.id);
                               return (
-                                <button key={d.id} onClick={() => setActiveDialogueId(d.id)} className="w-full text-left bg-white dark:bg-[#14171F] hover:border-teal-500 rounded-2xl p-4 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex items-center justify-between gap-3 transition-colors active:scale-[0.99]">
+                                <button key={d.id} onClick={() => setActiveDialogueId(d.id)} className="w-full text-left bg-white dark:bg-[#1A1B1A] hover:border-teal-500 rounded-2xl p-4 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex items-center justify-between gap-3 transition-colors active:scale-[0.99]">
                                   <div className="flex items-start gap-3 min-w-0">
                                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-[0.85rem] shrink-0 ${done ? 'bg-emerald-600 text-white' : 'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/70'}`}>
                                       {done ? <Check className="w-5 h-5" /> : d.id}
@@ -4108,11 +4315,11 @@
                             </div>
                           </div>
 
-                          <div className="bg-white dark:bg-[#14171F] rounded-2xl p-3.5 border border-zinc-200/80 dark:border-zinc-800 space-y-2.5">
+                          <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-3.5 border border-[#E6E4DD] dark:border-zinc-800 space-y-2.5">
                             <h3 className="text-[0.8125rem] font-bold text-zinc-900 dark:text-zinc-100">1. Kalıp Seç ({slotPatterns.length} İskelet)</h3>
                             <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                               {slotPatterns.map((p) => (
-                                <button key={p.id} onClick={() => setSelectedLabPatternId(p.id)} className={`shrink-0 w-52 p-3 rounded-xl border text-right transition-colors ${p.id === currentLabPattern.id ? 'bg-teal-50/70 dark:bg-teal-950/40 border-teal-600' : 'bg-[#F7F8FA] dark:bg-[#1A1E28] border-zinc-200/80 dark:border-zinc-800'}`}>
+                                <button key={p.id} onClick={() => setSelectedLabPatternId(p.id)} className={`shrink-0 w-52 p-3 rounded-xl border text-right transition-colors ${p.id === currentLabPattern.id ? 'bg-teal-50/70 dark:bg-teal-950/40 border-teal-600' : 'bg-[#F3F2ED] dark:bg-[#232523] border-[#E6E4DD] dark:border-zinc-800'}`}>
                                   <div dir="rtl" className="text-[1.05rem] font-bold font-arabic text-zinc-900 dark:text-zinc-100">{displayArabic(p.ar, hideTashkeel)}</div>
                                   <div className="text-[0.74rem] text-zinc-500 dark:text-zinc-400 text-left truncate mt-1 font-medium">{p.tr}</div>
                                 </button>
@@ -4120,11 +4327,11 @@
                             </div>
                           </div>
 
-                          <div className="bg-white dark:bg-[#14171F] rounded-2xl p-3.5 border border-zinc-200/80 dark:border-zinc-800 space-y-2.5">
+                          <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-3.5 border border-[#E6E4DD] dark:border-zinc-800 space-y-2.5">
                             <h3 className="text-[0.8125rem] font-bold text-zinc-900 dark:text-zinc-100">2. Kelimeye Dokun ({compatibleSlotItems.length} Seçenek)</h3>
                             <div className="grid grid-cols-2 gap-2">
                               {compatibleSlotItems.map((item) => (
-                                <button key={item.id} onClick={() => { setSelectedSlotItemId(item.id); playAudio(currentLabPattern.ar.replace('...', item.ar), 0.9); }} className={`p-3 rounded-xl border text-left transition-colors active:scale-[0.98] ${currentSlotItem?.id === item.id ? 'bg-teal-50/70 dark:bg-teal-950/40 border-teal-600' : 'bg-[#F7F8FA] dark:bg-[#1A1E28] border-zinc-200/80 dark:border-zinc-800'}`}>
+                                <button key={item.id} onClick={() => { setSelectedSlotItemId(item.id); playAudio(currentLabPattern.ar.replace('...', item.ar), 0.9); }} className={`p-3 rounded-xl border text-left transition-colors active:scale-[0.98] ${currentSlotItem?.id === item.id ? 'bg-teal-50/70 dark:bg-teal-950/40 border-teal-600' : 'bg-[#F3F2ED] dark:bg-[#232523] border-[#E6E4DD] dark:border-zinc-800'}`}>
                                   <div dir="rtl" className="text-[1.1rem] font-bold font-arabic text-zinc-900 dark:text-zinc-100 text-right">{displayArabic(item.ar, hideTashkeel)}</div>
                                   <div className="flex items-center justify-between gap-1 mt-1">
                                     <span className="text-[0.72rem] font-semibold text-zinc-600 dark:text-zinc-300 truncate">{item.tr}</span>
@@ -4142,7 +4349,7 @@
                   {/* SEKME 5: GENİŞLETİLMİŞ KÖKLÜ SÖZLÜK */}
                   {activeTab === 'dictionary' && (
                     <div className="space-y-3.5">
-                      <div className="bg-white/95 dark:bg-[#14171F]/95 backdrop-blur-md rounded-2xl p-3.5 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sticky top-0 z-10 space-y-2.5">
+                      <div className="bg-white/95 dark:bg-[#1A1B1A]/95 backdrop-blur-md rounded-2xl p-3.5 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sticky top-0 z-10 space-y-2.5">
                         <div className="flex items-center justify-between">
                           <h2 className="text-[0.82rem] font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
                             <BookOpen className="w-4 h-4 text-teal-700 dark:text-teal-400" />
@@ -4160,7 +4367,7 @@
                             value={dictSearch}
                             onChange={(e) => { setDictSearch(e.target.value); setDictVisibleCount(50); }}
                             placeholder="Arapça, Türkçe veya kök ara (örn: ك-ت-ب)..."
-                            className="w-full h-10 pl-9 pr-3 bg-[#F7F8FA] dark:bg-[#0E1015] border border-zinc-200 dark:border-zinc-700 rounded-xl text-[0.8125rem] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-teal-600"
+                            className="w-full h-10 pl-9 pr-3 bg-[#FAF9F6] dark:bg-[#121312] border border-zinc-200 dark:border-zinc-700 rounded-xl text-[0.8125rem] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-teal-600"
                           />
                         </div>
 
@@ -4173,7 +4380,7 @@
 
                         <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
                           {DICT_CATEGORIES.map((c) => (
-                            <button key={c} onClick={() => { setDictCat(c); setDictVisibleCount(50); }} className={`px-2.5 py-1 rounded-lg text-[0.68rem] font-semibold whitespace-nowrap transition-colors ${dictCat === c ? 'bg-teal-700 text-white' : 'bg-zinc-100 dark:bg-[#1A1E28] text-zinc-600 dark:text-zinc-300'}`}>
+                            <button key={c} onClick={() => { setDictCat(c); setDictVisibleCount(50); }} className={`px-2.5 py-1 rounded-lg text-[0.68rem] font-semibold whitespace-nowrap transition-colors ${dictCat === c ? 'bg-teal-700 text-white' : 'bg-zinc-100 dark:bg-[#232523] text-zinc-600 dark:text-zinc-300'}`}>
                               {c}
                             </button>
                           ))}
@@ -4185,7 +4392,7 @@
                             <button
                               key={ltr}
                               onClick={() => { setDictExactRoot(''); setDictRootLetter(ltr); setDictVisibleCount(50); }}
-                              className={`min-w-[1.8rem] h-7 px-1.5 rounded-lg text-[0.78rem] font-bold transition-colors ${ltr === 'Tümü' ? 'text-[0.66rem] font-sans' : 'font-arabic'} ${!dictExactRoot && dictRootLetter === ltr ? 'bg-amber-500 text-white' : 'bg-zinc-100 dark:bg-[#1A1E28] text-zinc-700 dark:text-zinc-300'}`}
+                              className={`min-w-[1.8rem] h-7 px-1.5 rounded-lg text-[0.78rem] font-bold transition-colors ${ltr === 'Tümü' ? 'text-[0.66rem] font-sans' : 'font-arabic'} ${!dictExactRoot && dictRootLetter === ltr ? 'bg-amber-500 text-white' : 'bg-zinc-100 dark:bg-[#232523] text-zinc-700 dark:text-zinc-300'}`}
                             >
                               {ltr}
                             </button>
@@ -4193,7 +4400,7 @@
                         </div>
                       </div>
 
-                      <div className="bg-white dark:bg-[#14171F] rounded-2xl px-4 py-1 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] divide-y divide-zinc-100 dark:divide-zinc-800">
+                      <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl px-4 py-1 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] divide-y divide-zinc-100 dark:divide-zinc-800">
                         {filteredDictionary.slice(0, dictVisibleCount).map((w) => (
                           <div key={w.id} className="py-3 flex items-center justify-between gap-3">
                             <div className="min-w-0 space-y-1">
@@ -4211,7 +4418,7 @@
                                 )}
                               </div>
                             </div>
-                            <button onClick={() => playAudio(w.ar, 0.85)} className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F7F8FA] hover:bg-teal-50/70 dark:bg-[#1A1E28] border border-zinc-200/80 dark:border-zinc-700/80 active:scale-95 shrink-0">
+                            <button onClick={() => playAudio(w.ar, 0.85)} className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F3F2ED] hover:bg-teal-50/70 dark:bg-[#232523] border border-[#E6E4DD] dark:border-zinc-700/80 active:scale-95 shrink-0">
                               <Volume2 className={`w-4 h-4 text-teal-700 dark:text-teal-400 ${isSpeaking ? 'animate-speak' : ''}`} />
                               <span dir="rtl" className="text-[1.2rem] font-bold font-arabic text-zinc-900 dark:text-zinc-100">{displayArabic(w.ar, hideTashkeel)}</span>
                             </button>
@@ -4220,7 +4427,7 @@
                       </div>
 
                       {filteredDictionary.length > dictVisibleCount && (
-                        <button onClick={() => setDictVisibleCount((c) => c + 60)} className="w-full h-11 rounded-xl bg-white dark:bg-[#14171F] border border-zinc-200 dark:border-zinc-800 text-teal-700 dark:text-teal-400 font-semibold text-[0.8rem]">
+                        <button onClick={() => setDictVisibleCount((c) => c + 60)} className="w-full h-11 rounded-xl bg-white dark:bg-[#1A1B1A] border border-zinc-200 dark:border-zinc-800 text-teal-700 dark:text-teal-400 font-semibold text-[0.8rem]">
                           Daha Fazla Göster ({filteredDictionary.length - dictVisibleCount} kelime daha)
                         </button>
                       )}
@@ -4228,39 +4435,43 @@
                   )}
                 </main>
 
-                <nav className="bg-white/95 dark:bg-[#14171F]/95 backdrop-blur-md border-t border-zinc-200/80 dark:border-zinc-800 px-1.5 pt-1.5 safe-pb shrink-0">
-                  <div className="grid grid-cols-5 gap-1">
-                    {[
-                      { id: 'daily', label: 'Pratik', icon: Repeat, badge: dueSrsPatterns.length > 0 ? dueSrsPatterns.length : null },
-                      { id: 'patterns', label: 'Test & Oyun', icon: Trophy },
-                      { id: 'broken', label: 'Kırık Meal', icon: BookOpen },
-                      { id: 'lab', label: 'Diyalog', icon: MessageCircle },
-                      { id: 'dictionary', label: 'Sözlük', icon: Search }
-                    ].map((tab) => {
-                      const Icon = tab.icon;
-                      const isActive = activeTab === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          onClick={() => setActiveTab(tab.id)}
-                          className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl min-h-[3rem] transition-colors ${
-                            isActive ? 'text-teal-700 dark:text-teal-400 font-bold' : 'text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 font-medium'
-                          }`}
-                        >
-                          <span className={`relative px-3 py-1 rounded-full transition-colors ${isActive ? 'bg-teal-50 dark:bg-teal-950/70' : ''}`}>
-                            <Icon className={`w-4 h-4 ${isActive ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
-                            {tab.badge && (
-                              <span className="absolute -top-0.5 right-0.5 min-w-[1rem] h-4 px-1 rounded-full bg-amber-500 text-white text-[0.55rem] font-bold flex items-center justify-center">
-                                {tab.badge > 99 ? '99' : tab.badge}
-                              </span>
-                            )}
-                          </span>
-                          <span className="text-[0.63rem] mt-0.5 leading-none tracking-tight">{tab.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </nav>
+                <div className="px-3 pb-3 pt-1.5 safe-pb bg-gradient-to-t from-[#FAF9F6] via-[#FAF9F6]/95 to-transparent dark:from-[#121312] dark:via-[#121312]/95 shrink-0">
+                  <nav className="bg-white dark:bg-[#1E201E] rounded-full p-1.5 border border-[#E6E4DD] dark:border-zinc-800 shadow-[0_8px_30px_-8px_rgba(24,25,25,0.12)]">
+                    <div className="grid grid-cols-5 gap-0.5">
+                      {[
+                        { id: 'daily', label: 'Pratik', icon: Repeat, badge: dueSrsPatterns.length > 0 ? dueSrsPatterns.length : null },
+                        { id: 'patterns', label: 'Test', icon: Trophy },
+                        { id: 'broken', label: 'Meal', icon: BookOpen },
+                        { id: 'lab', label: 'Diyalog', icon: MessageCircle },
+                        { id: 'dictionary', label: 'Sözlük', icon: Search }
+                      ].map((tab) => {
+                        const Icon = tab.icon;
+                        const isActive = activeTab === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                            className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-full min-h-[2.85rem] transition-colors ${
+                              isActive
+                                ? 'bg-[#EFEEE9] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 font-bold'
+                                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 font-medium'
+                            }`}
+                          >
+                            <span className="relative">
+                              <Icon className={`w-4 h-4 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
+                              {tab.badge && (
+                                <span className="absolute -top-1.5 -right-2.5 min-w-[1rem] h-4 px-1 rounded-full bg-zinc-900 dark:bg-amber-500 text-white text-[0.55rem] font-bold flex items-center justify-center">
+                                  {tab.badge > 99 ? '99' : tab.badge}
+                                </span>
+                              )}
+                            </span>
+                            <span className="text-[0.62rem] mt-0.5 leading-none tracking-tight">{tab.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </nav>
+                </div>
               </>
             )}
 
@@ -4272,7 +4483,7 @@
 
             {showGoalReachedModal && (
               <div className="fixed inset-0 z-50 bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-                <div className="w-full max-w-sm bg-white dark:bg-[#14171F] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-2xl text-center space-y-4">
+                <div className="w-full max-w-sm bg-white dark:bg-[#1A1B1A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-2xl text-center space-y-4">
                   <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                     <Flame className="w-7 h-7" />
                   </div>
@@ -4292,7 +4503,7 @@
 
             {showProfileModal && profile && (
               <div onClick={() => { setShowProfileModal(false); setConfirmResetStep(false); setConfirmDeleteActiveProfile(false); }} className="fixed inset-0 z-50 bg-zinc-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 animate-fade-in">
-                <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm bg-white dark:bg-[#14171F] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-2xl space-y-4 text-zinc-900 dark:text-zinc-100 max-h-[88vh] overflow-y-auto">
+                <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm bg-white dark:bg-[#1A1B1A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-2xl space-y-4 text-zinc-900 dark:text-zinc-100 max-h-[88vh] overflow-y-auto">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                       <div className="w-10 h-10 rounded-xl bg-teal-700 dark:bg-teal-600 text-white flex items-center justify-center font-bold">{profile.name.charAt(0).toUpperCase()}</div>
@@ -4305,10 +4516,10 @@
                   </div>
 
                   <div className="grid grid-cols-4 gap-1.5 text-center">
-                    <div className="p-2 rounded-xl bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/70 dark:border-zinc-800"><div className="text-[0.9rem] font-bold tabular-nums">{favoriteIds.length}</div><div className="text-[0.6rem] text-zinc-500">Favori</div></div>
-                    <div className="p-2 rounded-xl bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/70 dark:border-zinc-800"><div className="text-[0.9rem] font-bold tabular-nums">{difficultIds.length}</div><div className="text-[0.6rem] text-zinc-500">Zor</div></div>
-                    <div className="p-2 rounded-xl bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/70 dark:border-zinc-800"><div className="text-[0.9rem] font-bold tabular-nums">{speechSuccessIds.length}</div><div className="text-[0.6rem] text-zinc-500">Telaffuz</div></div>
-                    <div className="p-2 rounded-xl bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/70 dark:border-zinc-800"><div className="text-[0.9rem] font-bold tabular-nums">{completedDialogues.length}/10</div><div className="text-[0.6rem] text-zinc-500">Diyalog</div></div>
+                    <div className="p-2 rounded-xl bg-[#F3F2ED] dark:bg-[#232523] border border-[#E9E7E0] dark:border-zinc-800"><div className="text-[0.9rem] font-bold tabular-nums">{favoriteIds.length}</div><div className="text-[0.6rem] text-zinc-500">Favori</div></div>
+                    <div className="p-2 rounded-xl bg-[#F3F2ED] dark:bg-[#232523] border border-[#E9E7E0] dark:border-zinc-800"><div className="text-[0.9rem] font-bold tabular-nums">{difficultIds.length}</div><div className="text-[0.6rem] text-zinc-500">Zor</div></div>
+                    <div className="p-2 rounded-xl bg-[#F3F2ED] dark:bg-[#232523] border border-[#E9E7E0] dark:border-zinc-800"><div className="text-[0.9rem] font-bold tabular-nums">{speechSuccessIds.length}</div><div className="text-[0.6rem] text-zinc-500">Telaffuz</div></div>
+                    <div className="p-2 rounded-xl bg-[#F3F2ED] dark:bg-[#232523] border border-[#E9E7E0] dark:border-zinc-800"><div className="text-[0.9rem] font-bold tabular-nums">{completedDialogues.length}/10</div><div className="text-[0.6rem] text-zinc-500">Diyalog</div></div>
                   </div>
 
                   <button onClick={() => { setShowProfileModal(false); setIsTimerPaused(true); setConfirmResetStep(false); setConfirmDeleteActiveProfile(false); setAppScreen('profile_select'); }} className="w-full h-11 px-3 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 text-white text-[0.82rem] font-semibold flex items-center justify-center gap-2">
@@ -4316,10 +4527,10 @@
                   </button>
 
                   <div className="grid grid-cols-2 gap-2">
-                    <button onClick={handleExportBackup} className="h-10 px-3 rounded-xl bg-[#F7F8FA] hover:bg-zinc-100 dark:bg-[#1A1E28] border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-[0.75rem] font-semibold flex items-center justify-center gap-1.5">
+                    <button onClick={handleExportBackup} className="h-10 px-3 rounded-xl bg-[#F3F2ED] hover:bg-zinc-100 dark:bg-[#232523] border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-[0.75rem] font-semibold flex items-center justify-center gap-1.5">
                       <Download className="w-4 h-4 text-teal-700 dark:text-teal-400" /> Yedek İndir
                     </button>
-                    <label className="h-10 px-3 rounded-xl bg-[#F7F8FA] hover:bg-zinc-100 dark:bg-[#1A1E28] border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-[0.75rem] font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+                    <label className="h-10 px-3 rounded-xl bg-[#F3F2ED] hover:bg-zinc-100 dark:bg-[#232523] border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-[0.75rem] font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
                       <Upload className="w-4 h-4 text-teal-700 dark:text-teal-400" /> Yedek Yükle
                       <input type="file" accept=".json" onChange={handleImportBackup} className="hidden" />
                     </label>
@@ -4361,7 +4572,7 @@
             {/* AÇILIŞ TANITIM AŞAMALARI (4 ADIMLI REHBER) */}
             {showIntro && (
               <div className="fixed inset-0 z-50 bg-zinc-950/70 backdrop-blur-sm flex items-center justify-center p-3.5 animate-fade-in">
-                <div className="w-full max-w-sm bg-white dark:bg-[#14171F] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-2xl space-y-4 text-zinc-900 dark:text-zinc-100 max-h-[90vh] overflow-y-auto">
+                <div className="w-full max-w-sm bg-white dark:bg-[#1A1B1A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-2xl space-y-4 text-zinc-900 dark:text-zinc-100 max-h-[90vh] overflow-y-auto">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                       {[0, 1, 2, 3].map((idx) => (
@@ -4387,11 +4598,11 @@
                       <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-800/60 flex items-center justify-center text-teal-700 dark:text-teal-300">
                         <MessageSquare className="w-6 h-6" />
                       </div>
-                      <h2 className="text-[1.15rem] font-bold tracking-tight">Arapça Kalıp Ustası'na Hoş Geldin</h2>
+                      <h2 className="font-editorial text-[1.3rem] font-bold tracking-tight">Arapça Kalıp Ustası'na Hoş Geldin</h2>
                       <p className="text-[0.8rem] text-zinc-600 dark:text-zinc-300 leading-relaxed">
                         Tek tek kelime ezberlemek yerine günlük hayatta hemen konuşabileceğin <strong>250 hazır kalıp</strong>, kelime kelime <strong>kırık meal</strong> ve <strong>sesli telaffuz</strong> ile öğren.
                       </p>
-                      <div className="p-3.5 rounded-xl bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/80 dark:border-zinc-700/80 space-y-1.5 text-center">
+                      <div className="p-3.5 rounded-xl bg-[#F3F2ED] dark:bg-[#232523] border border-[#E6E4DD] dark:border-zinc-700/80 space-y-1.5 text-center">
                         <span className="text-[0.64rem] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">Örnek Kalıp</span>
                         <p dir="rtl" className="font-arabic text-[1.4rem] font-bold text-zinc-900 dark:text-zinc-50">
                           أُرِيدُ أَنْ أَشْرَبَ الشَّايَ.
@@ -4407,16 +4618,16 @@
                       <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-800/60 flex items-center justify-center text-amber-600 dark:text-amber-400">
                         <Rocket className="w-6 h-6" />
                       </div>
-                      <h2 className="text-[1.15rem] font-bold tracking-tight">50 Aşama, SRS & Cümle Kurma</h2>
+                      <h2 className="font-editorial text-[1.3rem] font-bold tracking-tight">50 Aşama, SRS & Cümle Kurma</h2>
                       <p className="text-[0.8rem] text-zinc-600 dark:text-zinc-300 leading-relaxed">
                         Günde sadece <strong>15 dakika</strong> ayırarak kolaydan zora 50 aşamayı tamamla. Unutmamak için <strong>3-7-14 günlük Aralıklı Tekrar (SRS)</strong> ve <strong>Cümle Kurma</strong> oyunu seninle.
                       </p>
                       <div className="grid grid-cols-2 gap-2 text-[0.74rem]">
-                        <div className="p-3 rounded-xl bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/70 dark:border-zinc-800">
+                        <div className="p-3 rounded-xl bg-[#F3F2ED] dark:bg-[#232523] border border-[#E9E7E0] dark:border-zinc-800">
                           <strong className="block text-zinc-900 dark:text-zinc-50">Çok Yönlü Test</strong>
                           <span className="text-zinc-500 dark:text-zinc-400">TR→AR, AR→TR ve Sadece Dinle</span>
                         </div>
-                        <div className="p-3 rounded-xl bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/70 dark:border-zinc-800">
+                        <div className="p-3 rounded-xl bg-[#F3F2ED] dark:bg-[#232523] border border-[#E9E7E0] dark:border-zinc-800">
                           <strong className="block text-zinc-900 dark:text-zinc-50">Sesli Telaffuz</strong>
                           <span className="text-zinc-500 dark:text-zinc-400">Mikrofonla anlık ar-SA kontrolü</span>
                         </div>
@@ -4429,9 +4640,9 @@
                       <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-800/60 flex items-center justify-center text-teal-700 dark:text-teal-300">
                         <BookMarked className="w-6 h-6" />
                       </div>
-                      <h2 className="text-[1.15rem] font-bold tracking-tight">10 Diyalog, Kısa Gramer & Köklü Sözlük</h2>
+                      <h2 className="font-editorial text-[1.3rem] font-bold tracking-tight">10 Diyalog, Kısa Gramer & Köklü Sözlük</h2>
                       <p className="text-[0.8rem] text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                        Öğrendiğin kalıpları <strong>10 gerçek hayat diyaloğunda</strong> rol yaparak pekiştir, <strong>12 sade gramer kuralını</strong> incele ve <strong>{FULL_DICTIONARY.length} kelimelik</strong> sözlükte kök harfine göre arama yap.
+                        Öğrendiğin kalıpları <strong>10 gerçek hayat diyaloğunda</strong> rol yaparak pekiştir, <strong>24 sade gramer kuralını</strong> incele ve <strong>{FULL_DICTIONARY.length} kelimelik</strong> sözlükte kök harfine göre arama yap.
                       </p>
                       <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60 text-[0.74rem] text-amber-900 dark:text-amber-200 space-y-1">
                         <strong className="block">Hızlı Gramer Örneği: Gelecek Zaman (سَـ)</strong>
@@ -4450,7 +4661,7 @@
 
                       <div className="space-y-1.5">
                         <span className="text-[0.72rem] font-bold text-zinc-600 dark:text-zinc-400">Renk Teması</span>
-                        <div className="grid grid-cols-5 gap-1.5">
+                        <div className="grid grid-cols-3 gap-1.5">
                           {COLOR_THEMES.map((t) => (
                             <button
                               key={t.id}
@@ -4476,7 +4687,7 @@
                               type="button"
                               onClick={() => setArabicFontId(f.id)}
                               className={`w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-left transition-colors ${
-                                arabicFontId === f.id ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/40' : 'border-zinc-200 dark:border-zinc-800 bg-[#F7F8FA] dark:bg-[#1A1E28]'
+                                arabicFontId === f.id ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/40' : 'border-zinc-200 dark:border-zinc-800 bg-[#F3F2ED] dark:bg-[#232523]'
                               }`}
                             >
                               <span className="text-[0.72rem] font-semibold">{f.name}</span>
@@ -4514,7 +4725,7 @@
             {/* MODAL 3: GÖRÜNÜM, ARAPÇA FONT, PWA YÜKLEME & TANITIM */}
             {showAppearanceModal && (
               <div onClick={() => setShowAppearanceModal(false)} className="fixed inset-0 z-50 bg-zinc-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 animate-fade-in">
-                <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm bg-white dark:bg-[#14171F] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-2xl space-y-4 text-zinc-900 dark:text-zinc-100 max-h-[88vh] overflow-y-auto">
+                <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm bg-white dark:bg-[#1A1B1A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-2xl space-y-4 text-zinc-900 dark:text-zinc-100 max-h-[88vh] overflow-y-auto">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Palette className="w-5 h-5 text-teal-700 dark:text-teal-400" />
@@ -4528,7 +4739,7 @@
                   {/* Renk Temaları */}
                   <div className="space-y-2">
                     <div className="text-[0.74rem] font-bold text-zinc-700 dark:text-zinc-300">Renk Teması</div>
-                    <div className="grid grid-cols-5 gap-1.5">
+                    <div className="grid grid-cols-3 gap-1.5">
                       {COLOR_THEMES.map((t) => (
                         <button
                           key={t.id}
@@ -4556,7 +4767,7 @@
                           key={f.id}
                           onClick={() => { setArabicFontId(f.id); showToast(`${f.name} seçildi`); }}
                           className={`w-full p-2.5 rounded-xl border flex items-center justify-between gap-2 text-left transition-colors ${
-                            arabicFontId === f.id ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/40' : 'border-zinc-200 dark:border-zinc-800 bg-[#F7F8FA] dark:bg-[#1A1E28]'
+                            arabicFontId === f.id ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/40' : 'border-zinc-200 dark:border-zinc-800 bg-[#F3F2ED] dark:bg-[#232523]'
                           }`}
                         >
                           <div className="min-w-0">
@@ -4571,16 +4782,8 @@
                     </div>
                   </div>
 
-                  {/* PWA Yükleme & Tanıtım Tekrarı */}
-                  <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-2">
-                    <button
-                      onClick={() => { setShowAppearanceModal(false); handleInstallPwa(); }}
-                      className="w-full h-11 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 text-white text-[0.82rem] font-semibold flex items-center justify-center gap-2 transition-colors"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>{isPwaInstalled ? 'Uygulama Cihazda Kurulu' : 'Uygulamayı Cihaza Yükle (PWA)'}</span>
-                    </button>
-
+                  {/* Tanıtım Tekrarı */}
+                  <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800">
                     <button
                       onClick={() => { setShowAppearanceModal(false); setIntroStep(0); setShowIntro(true); }}
                       className="w-full h-10 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-[0.76rem] font-semibold flex items-center justify-center gap-1.5"
@@ -4593,45 +4796,6 @@
               </div>
             )}
 
-            {/* MODAL 4: PWA KURULUM REHBERİ (ANDROID / iOS / MASAÜSTÜ) */}
-            {showPwaGuideModal && (
-              <div onClick={() => setShowPwaGuideModal(false)} className="fixed inset-0 z-50 bg-zinc-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 animate-fade-in">
-                <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm bg-white dark:bg-[#14171F] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-2xl space-y-4 text-zinc-900 dark:text-zinc-100">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Smartphone className="w-5 h-5 text-teal-700 dark:text-teal-400" />
-                      <h3 className="text-[0.95rem] font-bold">Ana Ekrana Ekle (PWA)</h3>
-                    </div>
-                    <button onClick={() => setShowPwaGuideModal(false)} aria-label="Kapat" className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-500 flex items-center justify-center">
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  <p className="text-[0.76rem] text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    Bu uygulamayı telefonuna veya bilgisayarına tam ekran uygulama olarak kurabilirsin:
-                  </p>
-
-                  <div className="space-y-2 text-[0.75rem]">
-                    <div className="p-3 rounded-xl bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/80 dark:border-zinc-800 space-y-0.5">
-                      <strong className="block text-zinc-900 dark:text-zinc-50">Android (Chrome / Edge)</strong>
-                      <span className="text-zinc-600 dark:text-zinc-300">Sağ üstteki <strong>⋮</strong> menüsüne dokun → <strong>"Ana ekrana ekle"</strong> veya <strong>"Uygulamayı yükle"</strong> seçeneğini seç.</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/80 dark:border-zinc-800 space-y-0.5">
-                      <strong className="block text-zinc-900 dark:text-zinc-50">iPhone / iPad (Safari)</strong>
-                      <span className="text-zinc-600 dark:text-zinc-300">Alt çubuktaki <strong>Paylaş</strong> simgesine dokun → aşağı kaydırıp <strong>"Ana Ekrana Ekle"</strong>ye bas.</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-[#F7F8FA] dark:bg-[#1A1E28] border border-zinc-200/80 dark:border-zinc-800 space-y-0.5">
-                      <strong className="block text-zinc-900 dark:text-zinc-50">Masaüstü (Chrome / Edge)</strong>
-                      <span className="text-zinc-600 dark:text-zinc-300">Adres çubuğunun sağındaki <strong>Yükle</strong> ikonuna tıkla.</span>
-                    </div>
-                  </div>
-
-                  <button onClick={() => setShowPwaGuideModal(false)} className="w-full h-10 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-[0.82rem] font-semibold">
-                    Anladım
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       );
@@ -4639,14 +4803,6 @@
 
     const root = createRoot(document.getElementById('root'));
     root.render(<App />);
-  </script>
-
-  <script>
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>
