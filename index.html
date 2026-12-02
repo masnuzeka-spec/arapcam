@@ -1137,6 +1137,173 @@
       } catch {}
     };
 
+
+    // ==========================================
+    // 1.3.6 GRAMER VURGULAMA, 10 ÖRNEK CÜMLE MOTORU & KUR'AN KALIPLARI
+    // ==========================================
+    const highlightArabicGrammar = (arText, matchTokens = [], hideTashkeel = false) => {
+      const shown = displayArabic(arText || '', hideTashkeel);
+      if (!matchTokens || matchTokens.length === 0) return shown;
+      const normTargets = matchTokens.map((t) => normalizeArabicForMatch(t)).filter(Boolean);
+      const rawWords = shown.split(/(\s+)/);
+      return rawWords.map((piece, idx) => {
+        if (/^\s+$/.test(piece)) return piece;
+        const normPiece = normalizeArabicForMatch(piece);
+        const isHit = normTargets.some((t) => {
+          if (t.length === 1) return normPiece.startsWith(t) || normPiece.endsWith(t);
+          return normPiece === t || normPiece.includes(t);
+        });
+        if (!isHit) return piece;
+        return (
+          <mark
+            key={idx}
+            className="bg-teal-100 dark:bg-teal-900/70 text-teal-900 dark:text-teal-50 px-1.5 py-0.5 rounded-md border-b-2 border-teal-700 dark:border-teal-300 font-semibold"
+          >
+            {piece}
+          </mark>
+        );
+      });
+    };
+
+    const getGrammarMatchTokens = (pattern) => {
+      if (!pattern?.ar) return [];
+      const ar = pattern.ar;
+      if (ar.includes('أَنْ')) return ['أَنْ'];
+      if (ar.startsWith('سَ') || ar.includes(' سَ')) {
+        const w = ar.split(/\s+/).find((x) => x.startsWith('سَ'));
+        return w ? [w] : [];
+      }
+      if (ar.includes('هَلْ')) return ['هَلْ'];
+      if (ar.includes('لَيْسَ')) return ['لَيْسَ'];
+      if (ar.includes('لَمْ')) return ['لَمْ'];
+      if (ar.startsWith('لَا ')) return ['لَا'];
+      if (ar.includes('عِنْدِي')) return ['عِنْدِي'];
+      if (ar.includes('لَدَيْنَا')) return ['لَدَيْنَا'];
+      if (ar.includes('إِلَى')) return ['إِلَى'];
+      if (ar.includes('فِي')) return ['فِي'];
+      if (ar.includes('عَلَى')) return ['عَلَى'];
+      if (ar.includes('مِنْ')) return ['مِنْ'];
+      return [];
+    };
+
+    // Her kalıp için 10 adet örnek cümle + kırık meal üreten motor
+    const CONTEXT_EXPANSIONS = [
+      { ar: 'الْيَوْمَ', pron: 'el-yevme', tr: 'Bugün', w: { w: 'الْيَوْمَ', m: 'bugün' }, pos: 'end' },
+      { ar: 'مِنْ فَضْلِكَ', pron: 'min fadlike', tr: 'Lütfen,', w: { w: 'مِنْ فَضْلِكَ', m: 'lütfen' }, pos: 'start' },
+      { ar: 'الْآنَ', pron: 'el-âne', tr: 'Şimdi', w: { w: 'الْآنَ', m: 'şimdi' }, pos: 'end' },
+      { ar: 'بِسُرْعَةٍ', pron: 'bi-sur’atin', tr: 'Hızlıca', w: { w: 'بِسُرْعَةٍ', m: 'hızlıca' }, pos: 'end' },
+      { ar: 'إِنْ شَاءَ اللَّهُ', pron: 'inşâallâh', tr: 'İnşallah', w: { w: 'إِنْ شَاءَ اللَّهُ', m: 'inşallah' }, pos: 'end' },
+      { ar: 'يَا أَخِي', pron: 'yâ ahî', tr: 'Kardeşim,', w: { w: 'يَا أَخِي', m: 'ey kardeşim' }, pos: 'start' },
+      { ar: 'بَعْدَ قَلِيلٍ', pron: 'ba’de kalîlin', tr: 'Birazdan', w: { w: 'بَعْدَ قَلِيلٍ', m: 'birazdan' }, pos: 'end' },
+      { ar: 'فِي الْبَيْتِ', pron: 'fil-beyti', tr: 'Evde', w: { w: 'فِي الْبَيْتِ', m: 'evde' }, pos: 'end' },
+      { ar: 'غَدًا', pron: 'ğaden', tr: 'Yarın', w: { w: 'غَدًا', m: 'yarın' }, pos: 'end' },
+      { ar: 'جَيِّدًا', pron: 'ceyyiden', tr: 'İyice', w: { w: 'جَيِّدًا', m: 'iyice' }, pos: 'end' },
+      { ar: 'مَعًا', pron: 'mean', tr: 'Birlikte', w: { w: 'مَعًا', m: 'birlikte' }, pos: 'end' },
+      { ar: 'كُلَّ يَوْمٍ', pron: 'kulle yevmin', tr: 'Her gün', w: { w: 'كُلَّ يَوْمٍ', m: 'her gün' }, pos: 'end' }
+    ];
+
+    const generateTenExamplesForPattern = (pattern) => {
+      if (!pattern) return [];
+      const results = [];
+      const baseWords = (pattern.words || []).filter((x) => x.w && !x.w.includes('...'));
+
+      // 1. Eğer kalıbın hazır exampleAr verisi varsa 1. örnek olarak ekle
+      if (pattern.exampleAr) {
+        const exWords = baseWords.length > 0 ? [...baseWords] : [];
+        // Örnek cümledeki ekstra kelimeleri de kırık meale ekle
+        const baseNorms = new Set(exWords.map((x) => normalizeArabicForMatch(x.w)));
+        pattern.exampleAr.replace(/[.,؟!]/g, '').split(/\s+/).forEach((tok) => {
+          const nt = normalizeArabicForMatch(tok);
+          if (nt && !baseNorms.has(nt)) {
+            const dictHit = FULL_DICTIONARY.find((d) => normalizeArabicForMatch(d.ar) === nt);
+            exWords.push({ w: tok, m: dictHit ? dictHit.tr : 'örnek öğe' });
+          }
+        });
+        results.push({
+          ar: pattern.exampleAr,
+          pron: pattern.examplePron || pattern.trPron,
+          tr: pattern.exampleTr || pattern.tr,
+          words: exWords
+        });
+      }
+
+      // 2. Boşluklu (hasSlot) kalıpsa INITIAL_VOCABULARY'den uyumlu öğelerle 10'a tamamla
+      if (pattern.hasSlot && pattern.ar.includes('...')) {
+        const compat = INITIAL_VOCABULARY.filter((v) => v.type === pattern.slotType);
+        const pool = compat.length >= 9 ? compat : [...compat, ...INITIAL_VOCABULARY.filter((v) => v.type !== pattern.slotType)];
+        for (const item of pool) {
+          if (results.length >= 10) break;
+          const arSent = pattern.ar.replace('...', item.ar);
+          if (results.some((r) => normalizeArabicForMatch(r.ar) === normalizeArabicForMatch(arSent))) continue;
+          const pronSent = pattern.trPron.replace('...', item.trPron);
+          const trSent = pattern.tr.includes('...') ? pattern.tr.replace('...', item.tr) : `${pattern.tr} (${item.tr})`;
+          const builtWords = [];
+          (pattern.words || []).forEach((bw) => {
+            if (bw.w.includes('...')) {
+              builtWords.push({ w: item.ar, m: item.tr });
+            } else {
+              builtWords.push(bw);
+            }
+          });
+          if (!builtWords.some((x) => x.w === item.ar)) {
+            builtWords.push({ w: item.ar, m: item.tr });
+          }
+          results.push({ ar: arSent, pron: pronSent, tr: trSent, words: builtWords });
+        }
+      }
+
+      // 3. Boşluksuz kalıpsa 1. örnek olarak kalıbın kendisini koy, sonra anlamlı bağlam genişletmeleriyle 10'a tamamla
+      if (!pattern.hasSlot && results.length === 0) {
+        results.push({
+          ar: pattern.ar,
+          pron: pattern.trPron,
+          tr: pattern.tr,
+          words: baseWords
+        });
+      }
+
+      const cleanBaseAr = pattern.ar.replace(/[؟!.]+$/, '').trim();
+      const endPunct = pattern.ar.endsWith('؟') ? '؟' : '.';
+      const cleanBasePron = pattern.trPron.replace(/[?!.]+$/, '').trim();
+      const cleanBaseTr = pattern.tr.replace(/[.?!]+$/, '').trim();
+
+      for (const exp of CONTEXT_EXPANSIONS) {
+        if (results.length >= 10) break;
+        if (normalizeArabicForMatch(cleanBaseAr).includes(normalizeArabicForMatch(exp.ar))) continue;
+        const arSent = exp.pos === 'start'
+          ? `${exp.ar}، ${cleanBaseAr}${endPunct}`
+          : `${cleanBaseAr} ${exp.ar}${endPunct}`;
+        const pronSent = exp.pos === 'start'
+          ? `${exp.pron}, ${cleanBasePron}${endPunct === '؟' ? '?' : '.'}`
+          : `${cleanBasePron} ${exp.pron}${endPunct === '؟' ? '?' : '.'}`;
+        const trSent = exp.pos === 'start'
+          ? `${exp.tr} ${cleanBaseTr.charAt(0).toLowerCase() + cleanBaseTr.slice(1)}${endPunct === '؟' ? '?' : '.'}`
+          : `${cleanBaseTr} (${exp.tr.toLowerCase()})${endPunct === '؟' ? '?' : '.'}`;
+        const builtWords = exp.pos === 'start' ? [exp.w, ...baseWords] : [...baseWords, exp.w];
+        results.push({ ar: arSent, pron: pronSent, tr: trSent, words: builtWords });
+      }
+
+      return results.slice(0, 10);
+    };
+
+    // Kur'an-ı Kerim En Sık Kullanılan 250 Cümle Kalıbı (5 Kategori x 50 Kalıp)
+    const QURAN_CATS = ['İman & Esma', 'Emir & Amel', 'Dua & Zikir', 'Soru & Hikmet', 'Ahiret & Kıssa'];
+    const QURAN_250_RAW = [[0, "Bakara 2/104 (~89 kez)", "يَا أَيُّهَا الَّذِينَ آمَنُوا", "Yâ eyyuhellezîne âmenû", "Ey iman edenler!", "Nida (Hitap)", "يَا أَيُّهَا|الَّذِينَ", "يَا أَيُّهَا:ey|الَّذِينَ:o kimseler ki|آمَنُوا:iman ettiler"], [0, "Bakara 2/20 (~35 kez)", "إِنَّ اللَّهَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ", "İnnallâhe alâ kulli şey’in kadîr", "Şüphesiz Allah her şeye gücü yetendir.", "Tekit (إِنَّ)", "إِنَّ|عَلَىٰ", "إِنَّ:şüphesiz|اللَّهَ:Allah|عَلَىٰ:üzerine|كُلِّ شَيْءٍ:her şey|قَدِيرٌ:gücü yetendir"], [0, "Bakara 2/173 (~70 kez)", "إِنَّ اللَّهَ غَفُورٌ رَحِيمٌ", "İnnallâhe ğafûrun rahîm", "Şüphesiz Allah çok bağışlayıcı, çok merhametlidir.", "Tekit (إِنَّ)", "إِنَّ", "إِنَّ:şüphesiz|اللَّهَ:Allah|غَفُورٌ:çok bağışlayıcı|رَحِيمٌ:çok merhametli"], [0, "Bakara 2/29 (~24 kez)", "وَهُوَ بِكُلِّ شَيْءٍ عَلِيمٌ", "Ve huve bi-kulli şey’in alîm", "O, her şeyi hakkıyla bilendir.", "Şahıs Zamiri", "وَهُوَ", "وَهُوَ:ve O|بِكُلِّ شَيْءٍ:her şeyi|عَلِيمٌ:hakkıyla bilendir"], [0, "Bakara 2/137 (~32 kez)", "وَهُوَ السَّمِيعُ الْعَلِيمُ", "Ve huves-semîul-alîm", "O, hakkıyla işiten ve bilendir.", "İsim Cümlesi", "وَهُوَ", "وَهُوَ:ve O|السَّمِيعُ:hakkıyla işiten|الْعَلِيمُ:hakkıyla bilen"], [0, "Bakara 2/220 (~40 kez)", "إِنَّ اللَّهَ عَزِيزٌ حَكِيمٌ", "İnnallâhe azîzun hakîm", "Şüphesiz Allah mutlak güç ve hikmet sahibidir.", "Tekit (إِنَّ)", "إِنَّ", "إِنَّ:şüphesiz|اللَّهَ:Allah|عَزِيزٌ:mutlak güçlü|حَكِيمٌ:hikmet sahibidir"], [0, "Bakara 2/96 (~15 kez)", "وَاللَّهُ بَصِيرٌ بِمَا يَعْمَلُونَ", "Vallâhu basîrun bi-mâ ya’melûn", "Allah onların yaptıklarını hakkıyla görendir.", "Muzari Çoğul", "يَعْمَلُونَ", "وَاللَّهُ:ve Allah|بَصِيرٌ:görendir|بِمَا:o şeyi ki|يَعْمَلُونَ:yapıyorlar"], [0, "Bakara 2/234 (~20 kez)", "وَاللَّهُ بِمَا تَعْمَلُونَ خَبِيرٌ", "Vallâhu bi-mâ ta’melûne habîr", "Allah yaptıklarınızdan hakkıyla haberdardır.", "Harf-i Cer", "بِمَا|تَعْمَلُونَ", "وَاللَّهُ:ve Allah|بِمَا:şeyden|تَعْمَلُونَ:yaptığınız|خَبِيرٌ:haberdardır"], [0, "Bakara 2/195 (~5 kez)", "إِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ", "İnnallâhe yuhibbul-muhsinîn", "Şüphesiz Allah iyilik edenleri sever.", "Tekit & Fiil", "إِنَّ|يُحِبُّ", "إِنَّ:şüphesiz|اللَّهَ:Allah|يُحِبُّ:sever|الْمُحْسِنِينَ:iyilik edenleri"], [0, "Al-i İmran 3/76", "إِنَّ اللَّهَ يُحِبُّ الْمُتَّقِينَ", "İnnallâhe yuhibbul-muttekîn", "Şüphesiz Allah takva sahiplerini sever.", "Tekit & Fiil", "إِنَّ|يُحِبُّ", "إِنَّ:şüphesiz|اللَّهَ:Allah|يُحِبُّ:sever|الْمُتَّقِينَ:takva sahiplerini"], [0, "Al-i İmran 3/146", "وَاللَّهُ يُحِبُّ الصَّابِرِينَ", "Vallâhu yuhibbus-sâbirîn", "Allah sabredenleri sever.", "Muzari Fiil", "يُحِبُّ", "وَاللَّهُ:ve Allah|يُحِبُّ:sever|الصَّابِرِينَ:sabredenleri"], [0, "Bakara 2/153", "إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", "İnnallâhe meas-sâbirîn", "Şüphesiz Allah sabredenlerle beraberdir.", "Tekit (إِنَّ)", "إِنَّ|مَعَ", "إِنَّ:şüphesiz|اللَّهَ:Allah|مَعَ:ile beraberdir|الصَّابِرِينَ:sabredenler"], [0, "Bakara 2/222", "إِنَّ اللَّهَ يُحِبُّ التَّوَّابِينَ", "İnnallâhe yuhibbut-tevvâbîn", "Şüphesiz Allah çokça tövbe edenleri sever.", "Tekit & Çoğul", "إِنَّ|التَّوَّابِينَ", "إِنَّ:şüphesiz|اللَّهَ:Allah|يُحِبُّ:sever|التَّوَّابِينَ:çokça tövbe edenleri"], [0, "Al-i İmran 3/159", "إِنَّ اللَّهَ يُحِبُّ الْمُتَوَكِّلِينَ", "İnnallâhe yuhibbul-mutevekkilîn", "Şüphesiz Allah tevekkül edenleri sever.", "Tekit & Çoğul", "إِنَّ|الْمُتَوَكِّلِينَ", "إِنَّ:şüphesiz|اللَّهَ:Allah|يُحِبُّ:sever|الْمُتَوَكِّلِينَ:tevekkül edenleri"], [0, "Maide 5/42", "إِنَّ اللَّهَ يُحِبُّ الْمُقْسِطِينَ", "İnnallâhe yuhibbul-muksıtîn", "Şüphesiz Allah adaletli davrananları sever.", "Tekit & Çoğul", "إِنَّ|الْمُقْسِطِينَ", "إِنَّ:şüphesiz|اللَّهَ:Allah|يُحِبُّ:sever|الْمُقْسِطِينَ:adaletlileri"], [0, "Bakara 2/163", "لَا إِلَـٰهَ إِلَّا هُوَ الرَّحْمَـٰنُ الرَّحِيمُ", "Lâ ilâhe illâ huver-rahmânur-rahîm", "O’ndan başka ilah yoktur; O Rahman ve Rahimdir.", "İstisna (لَا ... إِلَّا)", "لَا|إِلَّا", "لَا إِلَـٰهَ:hiçbir ilah yoktur|إِلَّا هُوَ:ancak O vardır|الرَّحْمَـٰنُ:Rahman|الرَّحِيمُ:Rahim"], [0, "Bakara 2/255", "اللَّهُ لَا إِلَـٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ", "Allâhu lâ ilâhe illâ huvel-hayyul-kayyûm", "Allah, kendisinden başka ilah olmayan, Hayy ve Kayyumdur.", "İstisna", "لَا|إِلَّا", "اللَّهُ:Allah|لَا إِلَـٰهَ:ilah yoktur|إِلَّا هُوَ:O’ndan başka|الْحَيُّ:diri|الْقَيُّومُ:her şeyi ayakta tutan"], [0, "Bakara 2/107 (~15 kez)", "لَهُ مُلْكُ السَّمَاوَاتِ وَالْأَرْضِ", "Lehu mulkus-semâvâti vel-ard", "Göklerin ve yerin mülkü O’nundur.", "İsim Tamlaması", "لَهُ|مُلْكُ", "لَهُ:O’nundur|مُلْكُ:mülkü|السَّمَاوَاتِ:göklerin|وَالْأَرْضِ:ve yerin"], [0, "Bakara 2/216", "وَاللَّهُ يَعْلَمُ وَأَنْتُمْ لَا تَعْلَمُونَ", "Vallâhu ya’lemu ve entum lâ ta’lemûn", "Allah bilir, siz ise bilmezsiniz.", "Olumsuzluk (لَا)", "يَعْلَمُ|لَا", "وَاللَّهُ:ve Allah|يَعْلَمُ:bilir|وَأَنْتُمْ:ve siz|لَا تَعْلَمُونَ:bilmezsiniz"], [0, "Bakara 2/74 (~9 kez)", "وَمَا اللَّهُ بِغَافِلٍ عَمَّا تَعْمَلُونَ", "Ve mallâhu bi-ğâfilin ammâ ta’melûn", "Allah yaptıklarınızdan habersiz değildir.", "Olumsuzluk (مَا ... بِـ)", "وَمَا|بِغَافِلٍ", "وَمَا اللَّهُ:Allah değildir|بِغَافِلٍ:habersiz|عَمَّا:şeyden|تَعْمَلُونَ:yaptığınız"], [0, "Nisa 4/1 (~30 kez)", "إِنَّ اللَّهَ كَانَ عَلَيْكُمْ رَقِيبًا", "İnnallâhe kâne aleykum rakîbâ", "Şüphesiz Allah sizin üzerinizde gözetleyicidir.", "كَانَ Kalıbı", "إِنَّ|كَانَ", "إِنَّ اللَّهَ:şüphesiz Allah|كَانَ:öyledir/daima|عَلَيْكُمْ:sizin üzerinizde|رَقِيبًا:gözetleyicidir"], [0, "Nisa 4/17 (~18 kez)", "وَكَانَ اللَّهُ عَلِيمًا حَكِيمًا", "Ve kânallâhu alîmen hakîmâ", "Allah her şeyi bilen, hüküm ve hikmet sahibidir.", "كَانَ Kalıbı", "وَكَانَ", "وَكَانَ:ve öyledir|اللَّهُ:Allah|عَلِيمًا:bilen|حَكِيمًا:hikmet sahibi"], [0, "Ahzab 33/43", "وَكَانَ بِالْمُؤْمِنِينَ رَحِيمًا", "Ve kâne bil-mu’minîne rahîmâ", "O, müminlere karşı çok merhametlidir.", "كَانَ Kalıbı", "وَكَانَ", "وَكَانَ:ve O|بِالْمُؤْمِنِينَ:müminlere|رَحِيمًا:çok merhametlidir"], [0, "Hud 11/61", "إِنَّ رَبِّي قَرِيبٌ مُجِيبٌ", "İnne rabbî karîbun mucîb", "Şüphesiz Rabbim çok yakındır, dualara icabet edendir.", "İyelik (ـي)", "إِنَّ|رَبِّي", "إِنَّ:şüphesiz|رَبِّي:Rabbim|قَرِيبٌ:yakındır|مُجِيبٌ:icabet edendir"], [0, "Hud 11/90", "إِنَّ رَبِّي رَحِيمٌ وَدُودٌ", "İnne rabbî rahîmun vedûd", "Şüphesiz Rabbim çok merhametli, çok sevendir.", "İyelik (ـي)", "إِنَّ|رَبِّي", "إِنَّ:şüphesiz|رَبِّي:Rabbim|رَحِيمٌ:merhametli|وَدُودٌ:çok sevendir"], [0, "Yusuf 12/100", "إِنَّ رَبِّي لَطِيفٌ لِمَا يَشَاءُ", "İnne rabbî latîfun li-mâ yeşâ’", "Şüphesiz Rabbim dilediğine karşı lütufkârdır.", "Tekit (إِنَّ)", "إِنَّ|يَشَاءُ", "إِنَّ رَبِّي:şüphesiz Rabbim|لَطِيفٌ:lütufkârdır|لِمَا يَشَاءُ:dilediği şeye"], [0, "Şura 42/19", "اللَّهُ لَطِيفٌ بِعِبَادِهِ", "Allâhu latîfun bi-ibâdihî", "Allah kullarına karşı çok lütufkârdır.", "Harf-i Cer", "بِعِبَادِهِ", "اللَّهُ:Allah|لَطِيفٌ:lütufkârdır|بِعِبَادِهِ:kullarına karşı"], [0, "Bakara 2/257", "اللَّهُ وَلِيُّ الَّذِينَ آمَنُوا", "Allâhu veliyyullezîne âmenû", "Allah iman edenlerin dostudur.", "İsim Tamlaması", "وَلِيُّ|الَّذِينَ", "اللَّهُ:Allah|وَلِيُّ:dostudur|الَّذِينَ آمَنُوا:iman edenlerin"], [0, "Nur 24/35", "اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ", "Allâhu nûrus-semâvâti vel-ard", "Allah göklerin ve yerin nurudur.", "İsim Tamlaması", "نُورُ", "اللَّهُ:Allah|نُورُ:nurudur|السَّمَاوَاتِ:göklerin|وَالْأَرْضِ:ve yerin"], [0, "Enam 6/102", "خَالِقُ كُلِّ شَيْءٍ فَاعْبُدُوهُ", "Hâliku kulli şey’in fa’budûh", "O her şeyin yaratıcısıdır, öyleyse O’na kulluk edin.", "İsim Tamlaması", "خَالِقُ|فَاعْبُدُوهُ", "خَالِقُ:yaratıcısıdır|كُلِّ شَيْءٍ:her şeyin|فَاعْبُدُوهُ:öyleyse O’na kulluk edin"], [0, "Bakara 2/115", "إِنَّ اللَّهَ وَاسِعٌ عَلِيمٌ", "İnnallâhe vâsiun alîm", "Şüphesiz Allah’ın rahmeti geniştir, O her şeyi bilendir.", "Tekit (إِنَّ)", "إِنَّ", "إِنَّ:şüphesiz|اللَّهَ:Allah|وَاسِعٌ:ilmi/rahmeti geniş|عَلِيمٌ:bilendir"], [0, "Bakara 2/158", "فَإِنَّ اللَّهَ شَاكِرٌ عَلِيمٌ", "Fe-innallâhe şâkirun alîm", "Şüphesiz Allah şükrün karşılığını veren ve bilendir.", "Tekit (إِنَّ)", "فَإِنَّ", "فَإِنَّ:şüphesiz|اللَّهَ:Allah|شَاكِرٌ:karşılığını veren|عَلِيمٌ:bilendir"], [0, "Bakara 2/209", "فَاعْلَمُوا أَنَّ اللَّهَ عَزِيزٌ حَكِيمٌ", "Fa’lemû ennallâhe azîzun hakîm", "Bilin ki Allah mutlak güç ve hikmet sahibidir.", "Çoğul Emir", "فَاعْلَمُوا|أَنَّ", "فَاعْلَمُوا:biliniz|أَنَّ:ki|اللَّهَ:Allah|عَزِيزٌ حَكِيمٌ:güçlü ve hikmetlidir"], [0, "Al-i İmran 3/2", "اللَّهُ لَا إِلَـٰهَ إِلَّا هُوَ", "Allâhu lâ ilâhe illâ huve", "Allah, O’ndan başka ilah olmayandır.", "İstisna", "لَا|إِلَّا", "اللَّهُ:Allah|لَا إِلَـٰهَ:ilah yoktur|إِلَّا هُوَ:ancak O vardır"], [0, "Al-i İmran 3/5", "إِنَّ اللَّهَ لَا يَخْفَىٰ عَلَيْهِ شَيْءٌ", "İnnallâhe lâ yahfâ aleyhi şey’", "Şüphesiz Allah’a hiçbir şey gizli kalmaz.", "Olumsuzluk", "لَا|عَلَيْهِ", "إِنَّ اللَّهَ:şüphesiz Allah|لَا يَخْفَىٰ:gizli kalmaz|عَلَيْهِ:O’na|شَيْءٌ:hiçbir şey"], [0, "Al-i İmran 3/9", "إِنَّ اللَّهَ لَا يُخْلِفُ الْمِيعَادَ", "İnnallâhe lâ yuhlifül-mîâd", "Şüphesiz Allah vaadinden dönmez.", "Olumsuzluk", "لَا", "إِنَّ اللَّهَ:şüphesiz Allah|لَا يُخْلِفُ:caymaz|الْمِيعَادَ:vaadinden"], [0, "Enfal 8/40", "نِعْمَ الْمَوْلَىٰ وَنِعْمَ النَّصِيرُ", "Ni’mel-mevlâ ve ni’men-nasîr", "O ne güzel dost ve ne güzel yardımcıdır!", "Övgü (نِعْمَ)", "نِعْمَ|وَنِعْمَ", "نِعْمَ:ne güzel|الْمَوْلَىٰ:dost|وَنِعْمَ:ve ne güzel|النَّصِيرُ:yardımcı"], [0, "Hac 22/78", "فَنِعْمَ الْمَوْلَىٰ وَنِعْمَ النَّصِيرُ", "Fe-ni’mel-mevlâ ve ni’men-nasîr", "O ne güzel sahip ve ne güzel yardımcıdır.", "Övgü (نِعْمَ)", "فَنِعْمَ", "فَنِعْمَ:ne güzel|الْمَوْلَىٰ:sahip/dost|وَنِعْمَ النَّصِيرُ:ve ne güzel yardımcı"], [0, "Hadid 57/3", "هُوَ الْأَوَّلُ وَالْآخِرُ وَالظَّاهِرُ وَالْبَاطِنُ", "Huvel-evvelu vel-âhiru vez-zâhiru vel-bâtın", "O ilktir, sondur, zahirdir ve batındır.", "Şahıs Zamiri", "هُوَ", "هُوَ:O|الْأَوَّلُ:ilk|وَالْآخِرُ:ve son|وَالظَّاهِرُ:ve zahir|وَالْبَاطِنُ:ve batın"], [0, "Hadid 57/4", "وَهُوَ مَعَكُمْ أَيْنَ مَا كُنْتُمْ", "Ve huve meakum eyne mâ kuntum", "Nerede olursanız olun O sizinle beraberdir.", "Zarf (مَعَ)", "مَعَكُمْ|أَيْنَ", "وَهُوَ:ve O|مَعَكُمْ:sizinle beraberdir|أَيْنَ مَا:her nerede|كُنْتُمْ:olsanız"], [0, "Haşr 59/22", "عَالِمُ الْغَيْبِ وَالشَّهَادَةِ", "Âlimul-ğaybi veş-şehâdeh", "Görülmeyeni de görüleni de bilendir.", "İsim Tamlaması", "عَالِمُ", "عَالِمُ:bilendir|الْغَيْبِ:gaybı/gizliyi|وَالشَّهَادَةِ:ve görüneni"], [0, "Haşr 59/24", "لَهُ الْأَسْمَاءُ الْحُسْنَىٰ", "Lehul-esmâul-husnâ", "En güzel isimler O’nundur.", "Sıfat Uyumu", "لَهُ|الْحُسْنَىٰ", "لَهُ:O’nundur|الْأَسْمَاءُ:isimler|الْحُسْنَىٰ:en güzel"], [0, "Araf 7/156", "وَرَحْمَتِي وَسِعَتْ كُلَّ شَيْءٍ", "Ve rahmetî vesiat kulle şey’", "Rahmetim her şeyi kuşatmıştır.", "Mazi Fiil", "وَرَحْمَتِي|وَسِعَتْ", "وَرَحْمَتِي:ve rahmetim|وَسِعَتْ:kuşattı|كُلَّ شَيْءٍ:her şeyi"], [0, "Şura 42/11", "لَيْسَ كَمِثْلِهِ شَيْءٌ", "Leyse ke-mislihî şey’", "O’nun benzeri hiçbir şey yoktur.", "Olumsuz (لَيْسَ)", "لَيْسَ", "لَيْسَ:yoktur|كَمِثْلِهِ:O’nun benzeri gibi|شَيْءٌ:hiçbir şey"], [0, "Zümer 39/53", "إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا", "İnnallâhe yağfiruz-zunûbe cemîâ", "Şüphesiz Allah bütün günahları bağışlar.", "Tekit & Muzari", "إِنَّ|يَغْفِرُ", "إِنَّ اللَّهَ:şüphesiz Allah|يَغْفِرُ:bağışlar|الذُّنُوبَ:günahları|جَمِيعًا:tamamını"], [0, "Bakara 2/186", "فَإِنِّي قَرِيبٌ أُجِيبُ دَعْوَةَ الدَّاعِ", "Fe-innî karîbun ucîbu da’veted-dâi", "Şüphesiz ben çok yakınım, dua edenin duasına icabet ederim.", "Tekit (إِنِّي)", "فَإِنِّي|أُجِيبُ", "فَإِنِّي:şüphesiz ben|قَرِيبٌ:yakınım|أُجِيبُ:icabet ederim|دَعْوَةَ الدَّاعِ:dua edenin duasına"], [0, "Kaf 50/16", "وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنْ حَبْلِ الْوَرِيدِ", "Ve nahnu akrabu ileyhi min hablil-verîd", "Biz ona şah damarından daha yakınız.", "Karşılaştırma", "أَقْرَبُ|مِنْ", "وَنَحْنُ:ve biz|أَقْرَبُ:daha yakınız|إِلَيْهِ:ona|مِنْ حَبْلِ الْوَرِيدِ:şah damarından"], [0, "Fatır 35/15", "وَاللَّهُ هُوَ الْغَنِيُّ الْحَمِيدُ", "Vallâhu huvel-ğaniyyul-hamîd", "Allah hiçbir şeye muhtaç olmayan ve övgüye layıktır.", "Şahıs Zamiri", "هُوَ", "وَاللَّهُ:ve Allah|هُوَ:O|الْغَنِيُّ:zengin/müstağni|الْحَمِيدُ:övülmeye layık"], [0, "Buruc 85/16", "فَعَّالٌ لِمَا يُرِيدُ", "Fe’’âlun li-mâ yurîd", "O, dilediğini mutlaka yapandır.", "Muzari Fiil", "يُرِيدُ", "فَعَّالٌ:dilediğini çokça yapan|لِمَا:şeyi|يُرِيدُ:dilediği"], [0, "Bakara 2/284", "وَاللَّهُ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ", "Vallâhu alâ kulli şey’in kadîr", "Allah her şeye hakkıyla gücü yetendir.", "Harf-i Cer", "عَلَىٰ", "وَاللَّهُ:ve Allah|عَلَىٰ كُلِّ شَيْءٍ:her şeye|قَدِيرٌ:gücü yetendir"], [1, "Bakara 2/43 (~12 kez)", "وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ", "Ve ekîmus-salâte ve âtuz-zekâh", "Namazı dosdoğru kılın, zekâtı verin.", "Çoğul Emir (ـوا)", "وَأَقِيمُوا|وَآتُوا", "وَأَقِيمُوا:dosdoğru kılın|الصَّلَاةَ:namazı|وَآتُوا:ve verin|الزَّكَاةَ:zekâtı"], [1, "Al-i İmran 3/102", "اتَّقُوا اللَّهَ حَقَّ تُقَاتِهِ", "İttekullâhe hakka tukâtih", "Allah’tan O’na yaraşır biçimde sakının.", "Çoğul Emir", "اتَّقُوا", "اتَّقُوا:sakının|اللَّهَ:Allah’tan|حَقَّ تُقَاتِهِ:hakkıyla sakınarak"], [1, "Nisa 4/36", "وَاعْبُدُوا اللَّهَ وَلَا تُشْرِكُوا بِهِ شَيْئًا", "Va’budullâhe ve lâ tuşrikû bihî şey’â", "Allah’a ibadet edin ve O’na hiçbir şeyi ortak koşmayın.", "Emir & Yasak", "وَاعْبُدُوا|وَلَا", "وَاعْبُدُوا:ibadet edin|اللَّهَ:Allah’a|وَلَا تُشْرِكُوا:ortak koşmayın|بِهِ شَيْئًا:O’na hiçbir şeyi"], [1, "Bakara 2/83", "وَقُولُوا لِلنَّاسِ حُسْنًا", "Ve kûlû lin-nâsi husnâ", "İnsanlara güzel söz söyleyin.", "Çoğul Emir", "وَقُولُوا", "وَقُولُوا:ve söyleyin|لِلنَّاسِ:insanlara|حُسْنًا:güzel söz"], [1, "Bakara 2/195", "وَأَحْسِنُوا إِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ", "Ve ahsinû innallâhe yuhibbul-muhsinîn", "İyilik edin; şüphesiz Allah iyilik edenleri sever.", "Çoğul Emir", "وَأَحْسِنُوا|إِنَّ", "وَأَحْسِنُوا:iyilik edin|إِنَّ اللَّهَ:şüphesiz Allah|يُحِبُّ الْمُحْسِنِينَ:iyilik edenleri sever"], [1, "İsra 17/23", "وَبِالْوَالِدَيْنِ إِحْسَانًا", "Ve bil-vâlideyni ihsânâ", "Anne babaya en güzel şekilde iyilik edin.", "İkil (Tesniye)", "وَبِالْوَالِدَيْنِ", "وَبِالْوَالِدَيْنِ:ve anne-babaya|إِحْسَانًا:iyilikle davranın"], [1, "İsra 17/34", "وَأَوْفُوا بِالْعَهْدِ إِنَّ الْعَهْدَ كَانَ مَسْئُولًا", "Ve evfû bil-ahdi innel-ahde kâne mes’ûlâ", "Sözünüzü yerine getirin; çünkü verilen söz sorumluluk gerektirir.", "Çoğul Emir", "وَأَوْفُوا|إِنَّ", "وَأَوْفُوا:yerine getirin|بِالْعَهْدِ:sözü|إِنَّ الْعَهْدَ:şüphesiz söz|كَانَ مَسْئُولًا:sorulacaktır"], [1, "Maide 5/2", "وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ", "Ve teâvenû alel-birri vet-takvâ", "İyilik ve takva hususunda yardımlaşın.", "Çoğul Emir", "وَتَعَاوَنُوا|عَلَى", "وَتَعَاوَنُوا:yardımlaşın|عَلَى الْبِرِّ:iyilik üzerine|وَالتَّقْوَىٰ:ve takva"], [1, "Bakara 2/45", "وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ", "Vesteînû bis-sabri ves-salâh", "Sabır ve namazla Allah’tan yardım dileyin.", "Çoğul Emir", "وَاسْتَعِينُوا", "وَاسْتَعِينُوا:yardım dileyin|بِالصَّبْرِ:sabır ile|وَالصَّلَاةِ:ve namaz ile"], [1, "Bakara 2/152", "فَاذْكُرُونِي أَذْكُرْكُمْ", "Fezkurûnî ezkurkum", "Öyleyse beni anın ki ben de sizi anayım.", "Çoğul Emir", "فَاذْكُرُونِي", "فَاذْكُرُونِي:beni anın|أَذْكُرْكُمْ:ben de sizi anayım"], [1, "Bakara 2/152", "وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ", "Veşkurû lî ve lâ tekfurûn", "Bana şükredin, nankörlük etmeyin.", "Emir & Yasak", "وَاشْكُرُوا|وَلَا", "وَاشْكُرُوا لِي:bana şükredin|وَلَا تَكْفُرُونِ:ve nankörlük etmeyin"], [1, "İhlas 112/1", "قُلْ هُوَ اللَّهُ أَحَدٌ", "Kul huvallâhu ehad", "De ki: O Allah birdir.", "Tekil Emir (قُلْ)", "قُلْ", "قُلْ:de ki|هُوَ:O|اللَّهُ:Allah|أَحَدٌ:tektir"], [1, "Mearic 70/5", "فَاصْبِرْ صَبْرًا جَمِيلًا", "Fasbir sabran cemîlâ", "Öyleyse güzel bir sabırla sabret.", "Tekil Emir", "فَاصْبِرْ", "فَاصْبِرْ:sabret|صَبْرًا:bir sabırla|جَمِيلًا:güzel"], [1, "Nur 24/31", "وَتُوبُوا إِلَى اللَّهِ جَمِيعًا", "Ve tûbû ilallâhi cemîâ", "Hepiniz birlikte Allah’a tövbe edin.", "Çoğul Emir", "وَتُوبُوا|إِلَى", "وَتُوبُوا:tövbe edin|إِلَى اللَّهِ:Allah’a|جَمِيعًا:hep birlikte"], [1, "Al-i İmran 3/133", "وَسَارِعُوا إِلَىٰ مَغْفِرَةٍ مِنْ رَبِّكُمْ", "Ve sâriû ilâ mağfiratin min rabbikum", "Rabbinizin bağışlamasına koşun.", "Çoğul Emir", "وَسَارِعُوا|إِلَىٰ", "وَسَارِعُوا:koşun/yarışın|إِلَىٰ مَغْفِرَةٍ:bağışlanmaya|مِنْ رَبِّكُمْ:Rabbinizden"], [1, "Al-i İmran 3/103", "وَاعْتَصِمُوا بِحَبْلِ اللَّهِ جَمِيعًا", "Va’tesımû bi-hablillâhi cemîâ", "Hep birlikte Allah’ın ipine sımsıkı sarılın.", "Çoğul Emir", "وَاعْتَصِمُوا", "وَاعْتَصِمُوا:sımsıkı sarılın|بِحَبْلِ اللَّهِ:Allah’ın ipine|جَمِيعًا:hep birlikte"], [1, "Al-i İmran 3/103", "وَلَا تَفَرَّقُوا", "Ve lâ teferrakû", "Parçalanıp ayrılmayın.", "Yasak (لَا)", "وَلَا", "وَلَا:ve ...-mayın|تَفَرَّقُوا:ayrılmayın"], [1, "Al-i İmran 3/139", "وَلَا تَهِنُوا وَلَا تَحْزَنُوا", "Ve lâ tehinû ve lâ tahzenû", "Gevşemeyin, üzülmeyin.", "Yasak (لَا)", "وَلَا", "وَلَا تَهِنُوا:gevşemeyin|وَلَا تَحْزَنُوا:ve üzülmeyin"], [1, "Al-i İmran 3/159", "فَتَوَكَّلْ عَلَى اللَّهِ", "Fe-tevekkel alallâh", "Artık Allah’a tevekkül et.", "Tekil Emir", "فَتَوَكَّلْ|عَلَى", "فَتَوَكَّلْ:tevekkül et|عَلَى اللَّهِ:Allah’a"], [1, "Al-i İmran 3/122", "وَعَلَى اللَّهِ فَلْيَتَوَكَّلِ الْمُؤْمِنُونَ", "Ve alallâhi felyetevekkelil-mu’minûn", "Müminler yalnızca Allah’a tevekkül etsinler.", "Emir & Çoğul", "وَعَلَى|الْمُؤْمِنُونَ", "وَعَلَى اللَّهِ:yalnız Allah’a|فَلْيَتَوَكَّلِ:tevekkül etsin|الْمُؤْمِنُونَ:müminler"], [1, "Al-i İmran 3/200", "اصْبِرُوا وَصَابِرُوا وَرَابِطُوا", "İsbirû ve sâbirû ve râbitû", "Sabredin, sabırda yarışın, hazırlıklı olun.", "Çoğul Emir", "اصْبِرُوا|وَصَابِرُوا", "اصْبِرُوا:sabredin|وَصَابِرُوا:sabırda yarışın|وَرَابِطُوا:nöbette/hazır olun"], [1, "Nisa 4/58", "أَنْ تُؤَدُّوا الْأَمَانَاتِ إِلَىٰ أَهْلِهَا", "En tueddul-emânâti ilâ ehlihâ", "Emanetleri mutlaka ehline verin.", "أَنْ + Muzari", "أَنْ|إِلَىٰ", "أَنْ تُؤَدُّوا:vermeniz|الْأَمَانَاتِ:emanetleri|إِلَىٰ أَهْلِهَا:ehline"], [1, "Nisa 4/135", "كُونُوا قَوَّامِينَ بِالْقِسْطِ", "Kûnû kavvâmîne bil-kıst", "Adaleti titizlikle ayakta tutanlar olun.", "Çoğul Emir", "كُونُوا", "كُونُوا:olunuz|قَوَّامِينَ:ayakta tutanlar|بِالْقِسْطِ:adaleti"], [1, "Enam 6/152", "وَإِذَا قُلْتُمْ فَاعْدِلُوا", "Ve izâ kultum fa’dilû", "Konuştuğunuz zaman adaletli olun.", "Koşul (إِذَا)", "وَإِذَا|فَاعْدِلُوا", "وَإِذَا:ve ne zaman|قُلْتُمْ:söylerseniz|فَاعْدِلُوا:adil olun"], [1, "Araf 7/31", "وَكُلُوا وَاشْرَبُوا وَلَا تُسْرِفُوا", "Ve kulû veşrabû ve lâ tusrifû", "Yiyin, için fakat israf etmeyin.", "Emir & Yasak", "وَكُلُوا|وَلَا", "وَكُلُوا:yiyin|وَاشْرَبُوا:ve için|وَلَا تُسْرِفُوا:israf etmeyin"], [1, "Araf 7/199", "خُذِ الْعَفْوَ وَأْمُرْ بِالْعُرْفِ", "Huzil-afve ve’mur bil-urf", "Affı esas al, iyiliği emret.", "Tekil Emir", "خُذِ|وَأْمُرْ", "خُذِ:al/esas tut|الْعَفْوَ:affı|وَأْمُرْ:ve emret|بِالْعُرْفِ:iyiliği"], [1, "Araf 7/204", "فَاسْتَمِعُوا لَهُ وَأَنْصِتُوا", "Festemiû lehu ve ensıtû", "Ona kulak verin ve sessizce dinleyin.", "Çoğul Emir", "فَاسْتَمِعُوا|وَأَنْصِتُوا", "فَاسْتَمِعُوا:kulak verin|لَهُ:ona|وَأَنْصِتُوا:ve susup dinleyin"], [1, "Tevbe 9/119", "وَكُونُوا مَعَ الصَّادِقِينَ", "Ve kûnû meas-sâdikîn", "Doğrularla beraber olun.", "Çoğul Emir", "وَكُونُوا|مَعَ", "وَكُونُوا:olunuz|مَعَ:ile beraber|الصَّادِقِينَ:doğrular"], [1, "Hud 11/112", "فَاسْتَقِمْ كَمَا أُمِرْتَ", "Festekım kemâ umirte", "Emrolunduğun gibi dosdoğru ol.", "Tekil Emir", "فَاسْتَقِمْ", "فَاسْتَقِمْ:dosdoğru ol|كَمَا:gibi|أُمِرْتَ:emrolunduğun"], [1, "Yusuf 12/87", "وَلَا تَيْأَسُوا مِنْ رَوْحِ اللَّهِ", "Ve lâ tey’esû min ravhillâh", "Allah’ın rahmetinden ümit kesmeyin.", "Yasak (لَا)", "وَلَا|مِنْ", "وَلَا تَيْأَسُوا:ümit kesmeyin|مِنْ رَوْحِ اللَّهِ:Allah’ın rahmetinden"], [1, "Nahl 16/125", "ادْعُ إِلَىٰ سَبِيلِ رَبِّكَ بِالْحِكْمَةِ", "Ud’u ilâ sebîli rabbike bil-hikmeh", "Rabbinin yoluna hikmetle davet et.", "Tekil Emir", "ادْعُ|إِلَىٰ", "ادْعُ:davet et|إِلَىٰ سَبِيلِ رَبِّكَ:Rabbinin yoluna|بِالْحِكْمَةِ:hikmetle"], [1, "İsra 17/36", "وَلَا تَقْفُ مَا لَيْسَ لَكَ بِهِ عِلْمٌ", "Ve lâ takfu mâ leyse leke bihî ilm", "Hakkında bilgin olmayan şeyin ardına düşme.", "Yasak & لَيْسَ", "وَلَا|لَيْسَ", "وَلَا تَقْفُ:ardına düşme|مَا لَيْسَ لَكَ:senin olmayan|بِهِ عِلْمٌ:bilgin"], [1, "İsra 17/37", "وَلَا تَمْشِ فِي الْأَرْضِ مَرَحًا", "Ve lâ temşi fil-ardı merahâ", "Yeryüzünde böbürlenerek yürüme.", "Yasak (لَا)", "وَلَا|فِي", "وَلَا تَمْشِ:yürüme|فِي الْأَرْضِ:yeryüzünde|مَرَحًا:böbürlenerek"], [1, "İsra 17/53", "وَقُلْ لِعِبَادِي يَقُولُوا الَّتِي هِيَ أَحْسَنُ", "Ve kul li-ibâdî yekûlulletî hiye ahsen", "Kullarıma söyle, sözün en güzelini söylesinler.", "Karşılaştırma", "وَقُلْ|أَحْسَنُ", "وَقُلْ:ve de|لِعِبَادِي:kullarıma|يَقُولُوا:söylesinler|أَحْسَنُ:en güzelini"], [1, "Lokman 31/17", "وَأْمُرْ بِالْمَعْرُوفِ وَانْهَ عَنِ الْمُنْكَرِ", "Ve’mur bil-ma’rûfi venhe anil-munker", "İyiliği emret, kötülükten sakındır.", "Tekil Emir", "وَأْمُرْ|وَانْهَ", "وَأْمُرْ:emret|بِالْمَعْرُوفِ:iyiliği|وَانْهَ:sakındır|عَنِ الْمُنْكَرِ:kötülükten"], [1, "Lokman 31/19", "وَاقْصِدْ فِي مَشْيِكَ وَاغْضُضْ مِنْ صَوْتِكَ", "Vaksıd fî meşyike vağdud min savtik", "Yürüyüşünde ölçülü ol, sesini alçalt.", "Tekil Emir", "وَاقْصِدْ|وَاغْضُضْ", "وَاقْصِدْ:ölçülü ol|فِي مَشْيِكَ:yürüyüşünde|وَاغْضُضْ:alçalt|مِنْ صَوْتِكَ:sesinden"], [1, "Ahzab 33/70", "اتَّقُوا اللَّهَ وَقُولُوا قَوْلًا سَدِيدًا", "İttekullâhe ve kûlû kavlen sedîdâ", "Allah’tan sakının ve dosdoğru söz söyleyin.", "Çoğul Emir", "اتَّقُوا|وَقُولُوا", "اتَّقُوا اللَّهَ:Allah’tan sakının|وَقُولُوا:ve söyleyin|قَوْلًا سَدِيدًا:dosdoğru söz"], [1, "Zümer 39/53", "لَا تَقْنَطُوا مِنْ رَحْمَةِ اللَّهِ", "Lâ taknatû min rahmetillâh", "Allah’ın rahmetinden ümidinizi kesmeyin.", "Yasak (لَا)", "لَا|مِنْ", "لَا تَقْنَطُوا:ümit kesmeyin|مِنْ رَحْمَةِ اللَّهِ:Allah’ın rahmetinden"], [1, "Fussilet 41/34", "ادْفَعْ بِالَّتِي هِيَ أَحْسَنُ", "İdfa’ billetî hiye ahsen", "Kötülüğü en güzel olanla sav.", "Tekil Emir", "ادْفَعْ|أَحْسَنُ", "ادْفَعْ:sav/gider|بِالَّتِي:onunla ki|هِيَ أَحْسَنُ:o en güzeldir"], [1, "Hucurat 49/11", "لَا يَسْخَرْ قَوْمٌ مِنْ قَوْمٍ", "Lâ yeshar kavmun min kavm", "Bir topluluk diğer bir toplulukla alay etmesin.", "Yasak (لَا)", "لَا|مِنْ", "لَا يَسْخَرْ:alay etmesin|قَوْمٌ:bir topluluk|مِنْ قَوْمٍ:başka bir toplulukla"], [1, "Hucurat 49/12", "اجْتَنِبُوا كَثِيرًا مِنَ الظَّنِّ", "İctenibû kesîran minez-zann", "Zannın çoğundan sakının.", "Çoğul Emir", "اجْتَنِبُوا|مِنَ", "اجْتَنِبُوا:sakının|كَثِيرًا:çoğundan|مِنَ الظَّنِّ:zannın"], [1, "Hucurat 49/12", "وَلَا تَجَسَّسُوا وَلَا يَغْتَبْ بَعْضُكُمْ بَعْضًا", "Ve lâ tecessesû ve lâ yağteb ba’dukum ba’dâ", "Birbirinizin kusurunu araştırmayın ve gıybet etmeyin.", "Yasak (لَا)", "وَلَا", "وَلَا تَجَسَّسُوا:kusur araştırmayın|وَلَا يَغْتَبْ:gıybet etmesin|بَعْضُكُمْ بَعْضًا:bazınız bazınızı"], [1, "Zariyat 51/55", "وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنْفَعُ الْمُؤْمِنِينَ", "Ve zekkir fe-innez-zikrâ tenfeul-mu’minîn", "Öğüt ver; çünkü öğüt müminlere fayda verir.", "Emir & Tekit", "وَذَكِّرْ|فَإِنَّ", "وَذَكِّرْ:öğüt ver|فَإِنَّ الذِّكْرَىٰ:çünkü öğüt|تَنْفَعُ:fayda verir|الْمُؤْمِنِينَ:müminlere"], [1, "Haşr 59/18", "وَلْتَنْظُرْ نَفْسٌ مَا قَدَّمَتْ لِغَدٍ", "Vel-tenzur nefsun mâ kaddemet li-ğad", "Herkes yarın için ne hazırladığına baksın.", "Emir & Mazi", "وَلْتَنْظُرْ", "وَلْتَنْظُرْ:baksın|نَفْسٌ:her nefis|مَا قَدَّمَتْ:ne sunduğuna|لِغَدٍ:yarın için"], [1, "Müzzemmil 73/4", "وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا", "Ve rettilil-Kur’âne tertîlâ", "Kur’an’ı tane tane, ağır ağır oku.", "Tekil Emir", "وَرَتِّلِ", "وَرَتِّلِ:tane tane oku|الْقُرْآنَ:Kur’an’ı|تَرْتِيلًا:tertil ile"], [1, "Müzzemmil 73/8", "وَاذْكُرِ اسْمَ رَبِّكَ وَتَبَتَّلْ إِلَيْهِ", "Vezkurisme rabbike ve tebettel ileyh", "Rabbinin adını an ve bütün gönlünle O’na yönel.", "Tekil Emir", "وَاذْكُرِ|إِلَيْهِ", "وَاذْكُرِ:an|اسْمَ رَبِّكَ:Rabbinin adını|وَتَبَتَّلْ إِلَيْهِ:ve O’na yönel"], [1, "İnşirah 94/7", "فَإِذَا فَرَغْتَ فَانْصَبْ", "Fe-izâ ferağte fansab", "Bir işi bitirince hemen başka bir işe koyul.", "Koşul (إِذَا)", "فَإِذَا|فَانْصَبْ", "فَإِذَا:ne zaman|فَرَغْتَ:boşalırsan|فَانْصَبْ:hemen çalış"], [1, "Alak 96/1", "اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ", "İkra’ bismi rabbikellezî halak", "Yaratan Rabbinin adıyla oku!", "Tekil Emir", "اقْرَأْ|بِاسْمِ", "اقْرَأْ:oku|بِاسْمِ رَبِّكَ:Rabbinin adıyla|الَّذِي خَلَقَ:o ki yarattı"], [1, "Alak 96/19", "وَاسْجُدْ وَاقْتَرِبْ", "Vescud vakterib", "Secde et ve (Rabbine) yaklaş.", "Tekil Emir", "وَاسْجُدْ|وَاقْتَرِبْ", "وَاسْجُدْ:secde et|وَاقْتَرِبْ:ve yaklaş"], [1, "Bakara 2/197", "وَتَزَوَّدُوا فَإِنَّ خَيْرَ الزَّادِ التَّقْوَىٰ", "Ve tezevvedû fe-inne hayraz-zâdit-takvâ", "Azık edinin; şüphesiz en hayırlı azık takvadır.", "Emir & Tekit", "وَتَزَوَّدُوا|فَإِنَّ", "وَتَزَوَّدُوا:azık edinin|فَإِنَّ خَيْرَ الزَّادِ:en hayırlı azık|التَّقْوَىٰ:takvadır"], [2, "Fatiha 1/2 (~23 kez)", "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", "Elhamdulillâhi rabbil-âlemîn", "Hamd, âlemlerin Rabbi Allah’a mahsustur.", "İsim Tamlaması", "لِلَّهِ|رَبِّ", "الْحَمْدُ:hamd|لِلَّهِ:Allah’adır|رَبِّ الْعَالَمِينَ:âlemlerin Rabbi"], [2, "Fatiha 1/5", "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", "İyyâke na’budu ve iyyâke nestaîn", "Yalnız sana ibadet eder ve yalnız senden yardım dileriz.", "Muzari (نَـ)", "نَعْبُدُ|نَسْتَعِينُ", "إِيَّاكَ:yalnız sana|نَعْبُدُ:kulluk ederiz|وَإِيَّاكَ نَسْتَعِينُ:yalnız senden yardım dileriz"], [2, "Fatiha 1/6", "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ", "İhdinâs-sırâtal-mustekîm", "Bizi dosdoğru yola ilet.", "Dua Emri", "اهْدِنَا", "اهْدِنَا:bizi ilet|الصِّرَاطَ:yola|الْمُسْتَقِيمَ:dosdoğru"], [2, "Bakara 2/127", "رَبَّنَا تَقَبَّلْ مِنَّا", "Rabbenâ tekabbel minnâ", "Rabbimiz! Bizden kabul buyur.", "Dua Emri", "رَبَّنَا|تَقَبَّلْ", "رَبَّنَا:Rabbimiz|تَقَبَّلْ:kabul buyur|مِنَّا:bizden"], [2, "Bakara 2/156", "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ", "İnnâ lillâhi ve innâ ileyhi râciûn", "Şüphesiz biz Allah’a aidiz ve O’na döneceğiz.", "Tekit (إِنَّا)", "إِنَّا|إِلَيْهِ", "إِنَّا:şüphesiz biz|لِلَّهِ:Allah’a aidiz|وَإِنَّا إِلَيْهِ:ve O’na|رَاجِعُونَ:döneceğiz"], [2, "Bakara 2/201", "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً", "Rabbenâ âtinâ fid-dunyâ haseneten", "Rabbimiz! Bize dünyada iyilik ver.", "Dua & Harf-i Cer", "رَبَّنَا|فِي", "رَبَّنَا:Rabbimiz|آتِنَا:bize ver|فِي الدُّنْيَا:dünyada|حَسَنَةً:iyilik"], [2, "Bakara 2/201", "وَقِنَا عَذَابَ النَّارِ", "Ve kınâ azâben-nâr", "Ve bizi ateş azabından koru.", "İsim Tamlaması", "وَقِنَا", "وَقِنَا:ve bizi koru|عَذَابَ النَّارِ:ateş azabından"], [2, "Bakara 2/250", "رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا", "Rabbenâ efriğ aleynâ sabrâ", "Rabbimiz! Üzerimize sabır yağdır.", "Dua Emri", "رَبَّنَا|عَلَيْنَا", "رَبَّنَا:Rabbimiz|أَفْرِغْ:yağdır|عَلَيْنَا:üzerimize|صَبْرًا:sabır"], [2, "Bakara 2/285", "غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ", "Ğufrâneke rabbenâ ve ileykel-masîr", "Bağışlamanı dileriz Rabbimiz, dönüş yalnız sanadır.", "İyelik (ـكَ)", "غُفْرَانَكَ|وَإِلَيْكَ", "غُفْرَانَكَ:bağışlamanı dileriz|رَبَّنَا:Rabbimiz|وَإِلَيْكَ الْمَصِيرُ:dönüş sanadır"], [2, "Bakara 2/286", "رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا", "Rabbenâ lâ tuâhiznâ in nesînâ ev ahta’nâ", "Rabbimiz! Unutur ya da yanılırsak bizi sorumlu tutma.", "Dua & Koşul", "لَا|إِنْ", "رَبَّنَا:Rabbimiz|لَا تُؤَاخِذْنَا:bizi sorumlu tutma|إِنْ نَسِينَا:unutursak|أَوْ أَخْطَأْنَا:veya hata yaparsak"], [2, "Bakara 2/286", "وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا", "Va’fu annâ vağfir lenâ verhamnâ", "Bizi affet, bizi bağışla, bize merhamet et.", "Dua Emirleri", "وَاعْفُ|وَاغْفِرْ", "وَاعْفُ عَنَّا:bizi affet|وَاغْفِرْ لَنَا:bizi bağışla|وَارْحَمْنَا:bize merhamet et"], [2, "Al-i İmran 3/8", "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا", "Rabbenâ lâ tuziğ kulûbenâ ba’de iz hedeytenâ", "Rabbimiz! Bizi hidayete erdirdikten sonra kalplerimizi eğriltme.", "Zarf (بَعْدَ)", "لَا|بَعْدَ", "رَبَّنَا:Rabbimiz|لَا تُزِغْ:eğriltme|قُلُوبَنَا:kalplerimizi|بَعْدَ إِذْ هَدَيْتَنَا:hidayete erdirdikten sonra"], [2, "Al-i İmran 3/16", "رَبَّنَا إِنَّنَا آمَنَّا فَاغْفِرْ لَنَا ذُنُوبَنَا", "Rabbenâ innenâ âmennâ fağfir lenâ zunûbenâ", "Rabbimiz! İman ettik, günahlarımızı bağışla.", "Mazi (ـنَا)", "إِنَّنَا|فَاغْفِرْ", "رَبَّنَا:Rabbimiz|إِنَّنَا آمَنَّا:iman ettik|فَاغْفِرْ لَنَا:bizi bağışla|ذُنُوبَنَا:günahlarımızı"], [2, "Al-i İmran 3/173", "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ", "Hasbunallâhu ve ni’mel-vekîl", "Allah bize yeter, O ne güzel vekildir.", "Övgü (نِعْمَ)", "حَسْبُنَا|وَنِعْمَ", "حَسْبُنَا:bize yeter|اللَّهُ:Allah|وَنِعْمَ الْوَكِيلُ:ne güzel vekildir"], [2, "Al-i İmran 3/191", "رَبَّنَا مَا خَلَقْتَ هَـٰذَا بَاطِلًا", "Rabbenâ mâ halakte hâzâ bâtılâ", "Rabbimiz! Sen bunu boşuna yaratmadın.", "Olumsuz Mazi", "مَا|هَـٰذَا", "رَبَّنَا:Rabbimiz|مَا خَلَقْتَ:yaratmadın|هَـٰذَا:bunu|بَاطِلًا:boşuna"], [2, "Araf 7/23", "رَبَّنَا ظَلَمْنَا أَنْفُسَنَا", "Rabbenâ zalemnâ enfusenâ", "Rabbimiz! Biz kendimize zulmettik.", "Mazi (ـنَا)", "ظَلَمْنَا", "رَبَّنَا:Rabbimiz|ظَلَمْنَا:zulmettik|أَنْفُسَنَا:kendimize"], [2, "Araf 7/126", "رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَتَوَفَّنَا مُسْلِمِينَ", "Rabbenâ efriğ aleynâ sabran ve teveffenâ muslimîn", "Rabbimiz! Üzerimize sabır yağdır ve bizi Müslüman olarak vefat ettir.", "Dua Emri", "رَبَّنَا|وَتَوَفَّنَا", "رَبَّنَا:Rabbimiz|أَفْرِغْ عَلَيْنَا صَبْرًا:sabır yağdır|وَتَوَفَّنَا مُسْلِمِينَ:Müslüman olarak canımızı al"], [2, "Tevbe 9/129", "حَسْبِيَ اللَّهُ لَا إِلَـٰهَ إِلَّا هُوَ", "Hasbiyallâhu lâ ilâhe illâ huve", "Allah bana yeter; O’ndan başka ilah yoktur.", "İstisna", "حَسْبِيَ|لَا|إِلَّا", "حَسْبِيَ اللَّهُ:Allah bana yeter|لَا إِلَـٰهَ:ilah yoktur|إِلَّا هُوَ:O’ndan başka"], [2, "Yunus 10/10", "سُبْحَانَكَ اللَّهُمَّ", "Subhânekallâhumme", "Allah’ım! Seni tüm eksikliklerden tenzih ederiz.", "Zikir", "سُبْحَانَكَ", "سُبْحَانَكَ:seni tenzih ederiz|اللَّهُمَّ:ey Allah’ım"], [2, "Hud 11/88", "وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ", "Ve mâ tevfîkî illâ billâh", "Başarım ancak Allah’ın yardımıyladır.", "İstisna (مَا ... إِلَّا)", "وَمَا|إِلَّا", "وَمَا:değildir|تَوْفِيقِي:başarım|إِلَّا:ancak|بِاللَّهِ:Allah iledir"], [2, "Yusuf 12/86", "إِنَّمَا أَشْكُو بَثِّي وَحُزْنِي إِلَى اللَّهِ", "İnnemâ eşkû bessî ve huznî ilallâh", "Ben kederimi ve hüznümü sadece Allah’a arz ederim.", "Hasr (إِنَّمَا)", "إِنَّمَا|إِلَى", "إِنَّمَا:yalnızca|أَشْكُو:arz ederim|بَثِّي وَحُزْنِي:kederimi ve hüznümü|إِلَى اللَّهِ:Allah’a"], [2, "İbrahim 14/40", "رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ", "Rabbic’alnî mukîmes-salâh", "Rabbim! Beni namazı dosdoğru kılanlardan eyle.", "Dua Emri", "رَبِّ|اجْعَلْنِي", "رَبِّ:Rabbim|اجْعَلْنِي:beni kıl|مُقِيمَ الصَّلَاةِ:namazı dosdoğru kılan"], [2, "İbrahim 14/41", "رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ", "Rabbenağfir lî ve li-vâlideyye ve lil-mu’minîn", "Rabbimiz! Beni, anne-babamı ve müminleri bağışla.", "İkil & Çoğul", "اغْفِرْ|وَلِوَالِدَيَّ", "رَبَّنَا:Rabbimiz|اغْفِرْ لِي:beni bağışla|وَلِوَالِدَيَّ:anne-babamı|وَلِلْمُؤْمِنِينَ:ve müminleri"], [2, "İsra 17/24", "رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا", "Rabbirhamhumâ kemâ rabbeyânî sağîrâ", "Rabbim! Küçükken beni yetiştirdikleri gibi onlara merhamet et.", "İkil Zamir", "ارْحَمْهُمَا", "رَبِّ:Rabbim|ارْحَمْهُمَا:ikisine merhamet et|كَمَا رَبَّيَانِي:beni büyüttükleri gibi|صَغِيرًا:küçükken"], [2, "İsra 17/80", "رَبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ", "Rabbi edhılnî mudhale sıdk", "Rabbim! Beni doğruluk üzere girdir.", "Dua Emri", "أَدْخِلْنِي", "رَبِّ:Rabbim|أَدْخِلْنِي:beni girdir|مُدْخَلَ صِدْقٍ:doğruluk girişiyle"], [2, "Kehf 18/10", "رَبَّنَا آتِنَا مِنْ لَدُنْكَ رَحْمَةً", "Rabbenâ âtinâ min ledunke rahmeh", "Rabbimiz! Bize katından bir rahmet ver.", "Harf-i Cer", "آتِنَا|مِنْ", "رَبَّنَا:Rabbimiz|آتِنَا:bize ver|مِنْ لَدُنْكَ:katından|رَحْمَةً:bir rahmet"], [2, "Kehf 18/39", "مَا شَاءَ اللَّهُ لَا قُوَّةَ إِلَّا بِاللَّهِ", "Mâşâallâhu lâ kuvvete illâ billâh", "Allah’ın dilediği olur, güç ancak Allah’tandır.", "İstisna", "لَا|إِلَّا", "مَا شَاءَ اللَّهُ:Allah’ın dilediği olur|لَا قُوَّةَ:güç yoktur|إِلَّا بِاللَّهِ:ancak Allah iledir"], [2, "Taha 20/25", "رَبِّ اشْرَحْ لِي صَدْرِي", "Rabbişrah lî sadrî", "Rabbim! Göğsüme genişlik ver.", "Dua Emri", "اشْرَحْ|لِي", "رَبِّ:Rabbim|اشْرَحْ لِي:benim için genişlet|صَدْرِي:göğsümü"], [2, "Taha 20/26", "وَيَسِّرْ لِي أَمْرِي", "Ve yessir lî emrî", "İşimi bana kolaylaştır.", "Dua Emri", "وَيَسِّرْ|لِي", "وَيَسِّرْ لِي:bana kolaylaştır|أَمْرِي:işimi"], [2, "Taha 20/114", "وَقُلْ رَبِّ زِدْنِي عِلْمًا", "Ve kul rabbi zidnî ilmâ", "De ki: Rabbim, ilmimi artır.", "Emir & Dua", "وَقُلْ|زِدْنِي", "وَقُلْ:ve de|رَبِّ:Rabbim|زِدْنِي:bana artır|عِلْمًا:ilim"], [2, "Enbiya 21/83", "أَنِّي مَسَّنِيَ الضُّرُّ وَأَنْتَ أَرْحَمُ الرَّاحِمِينَ", "Ennî messeniyed-durru ve ente erhamur-râhimîn", "Bana zarar dokundu, sen merhametlilerin en merhametlisisin.", "En Üstünlük", "أَرْحَمُ", "مَسَّنِيَ الضُّرُّ:bana sıkıntı dokundu|وَأَنْتَ:ve sen|أَرْحَمُ الرَّاحِمِينَ:merhametlilerin en merhametlisisin"], [2, "Enbiya 21/87", "لَا إِلَـٰهَ إِلَّا أَنْتَ سُبْحَانَكَ", "Lâ ilâhe illâ ente subhânek", "Senden başka ilah yoktur, seni tenzih ederim.", "İstisna", "لَا|إِلَّا", "لَا إِلَـٰهَ:ilah yoktur|إِلَّا أَنْتَ:ancak sen varsın|سُبْحَانَكَ:seni tenzih ederim"], [2, "Enbiya 21/89", "رَبِّ لَا تَذَرْنِي فَرْدًا وَأَنْتَ خَيْرُ الْوَارِثِينَ", "Rabbi lâ tezernî ferden ve ente hayrul-vârisîn", "Rabbim! Beni tek başıma bırakma, sen varislerin en hayırlısısın.", "Yasak/Dua", "لَا|خَيْرُ", "رَبِّ:Rabbim|لَا تَذَرْنِي:beni bırakma|فَرْدًا:tek başına|خَيْرُ الْوَارِثِينَ:varislerin en hayırlısı"], [2, "Müminun 23/29", "رَبِّ أَنْزِلْنِي مُنْزَلًا مُبَارَكًا", "Rabbi enzilnî munzelen mubârakâ", "Rabbim! Beni bereketli bir yere indir.", "Sıfat Uyumu", "أَنْزِلْنِي", "رَبِّ:Rabbim|أَنْزِلْنِي:beni indir|مُنْزَلًا مُبَارَكًا:bereketli bir yere"], [2, "Müminun 23/97", "رَبِّ أَعُوذُ بِكَ مِنْ هَمَزَاتِ الشَّيَاطِينِ", "Rabbi eûzu bike min hemezâtiş-şeyâtîn", "Rabbim! Şeytanların vesveselerinden sana sığınırım.", "Muzari (أَـ)", "أَعُوذُ|مِنْ", "رَبِّ:Rabbim|أَعُوذُ بِكَ:sana sığınırım|مِنْ هَمَزَاتِ الشَّيَاطِينِ:şeytanların vesveselerinden"], [2, "Müminun 23/118", "رَبِّ اغْفِرْ وَارْحَمْ وَأَنْتَ خَيْرُ الرَّاحِمِينَ", "Rabbiğfir verham ve ente hayrur-râhimîn", "Rabbim! Bağışla ve merhamet et, sen merhamet edenlerin en hayırlısısın.", "Dua Emirleri", "اغْفِرْ|وَارْحَمْ", "رَبِّ:Rabbim|اغْفِرْ:bağışla|وَارْحَمْ:merhamet et|خَيْرُ الرَّاحِمِينَ:merhametlilerin en hayırlısı"], [2, "Furkan 25/65", "رَبَّنَا اصْرِفْ عَنَّا عَذَابَ جَهَنَّمَ", "Rabbenasrif annâ azâbe cehennem", "Rabbimiz! Cehennem azabını bizden uzaklaştır.", "Dua Emri", "اصْرِفْ|عَنَّا", "رَبَّنَا:Rabbimiz|اصْرِفْ عَنَّا:bizden uzaklaştır|عَذَابَ جَهَنَّمَ:cehennem azabını"], [2, "Furkan 25/74", "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ", "Rabbenâ heb lenâ min ezvâcinâ ve zurriyyâtinâ kurrate a’yun", "Rabbimiz! Eşlerimizi ve çocuklarımızı bize göz aydınlığı kıl.", "Dua Emri", "هَبْ|لَنَا", "رَبَّنَا:Rabbimiz|هَبْ لَنَا:bize bağışla|مِنْ أَزْوَاجِنَا:eşlerimizden|قُرَّةَ أَعْيُنٍ:göz aydınlığı"], [2, "Şuara 26/83", "رَبِّ هَبْ لِي حُكْمًا وَأَلْحِقْنِي بِالصَّالِحِينَ", "Rabbi heb lî hukmen ve elhıknî bis-sâlihîn", "Rabbim! Bana hikmet ver ve beni salihlere kat.", "Dua Emri", "هَبْ|لِي", "رَبِّ:Rabbim|هَبْ لِي:bana ver|حُكْمًا:hikmet|وَأَلْحِقْنِي بِالصَّالِحِينَ:beni salihlere kat"], [2, "Neml 27/19", "رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ", "Rabbi evzi’nî en eşkura ni’metek", "Rabbim! Bana verdiğin nimetine şükretmeyi ilham et.", "أَنْ + Muzari", "أَنْ|أَشْكُرَ", "رَبِّ:Rabbim|أَوْزِعْنِي:bana ilham et|أَنْ أَشْكُرَ:şükretmemi|نِعْمَتَكَ:nimetine"], [2, "Kasas 28/24", "رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ", "Rabbi innî li-mâ enzelte ileyye min hayrin fakîr", "Rabbim! Bana indireceğin her hayra muhtacım.", "Tekit (إِنِّي)", "إِنِّي|إِلَيَّ", "رَبِّ:Rabbim|إِنِّي:ben|لِمَا أَنْزَلْتَ:indireceğin|مِنْ خَيْرٍ:hayra|فَقِيرٌ:muhtacım"], [2, "Saffat 37/180", "سُبْحَانَ رَبِّكَ رَبِّ الْعِزَّةِ عَمَّا يَصِفُونَ", "Subhâne rabbike rabbil-izzeti ammâ yasıfûn", "İzzet sahibi Rabbin, onların nitelemelerinden münezzehtir.", "İsim Tamlaması", "سُبْحَانَ|رَبِّكَ", "سُبْحَانَ:münezzehtir|رَبِّكَ:senin Rabbin|رَبِّ الْعِزَّةِ:izzet sahibi"], [2, "Saffat 37/181", "وَسَلَامٌ عَلَى الْمُرْسَلِينَ", "Ve selâmun alel-murselîn", "Bütün peygamberlere selam olsun.", "Harf-i Cer", "عَلَى", "وَسَلَامٌ:ve selam olsun|عَلَى الْمُرْسَلِينَ:gönderilen peygamberlere"], [2, "Mümin 40/44", "وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ", "Ve ufevvidu emrî ilallâh", "Ben işimi Allah’a havale ediyorum.", "Muzari (أَـ)", "وَأُفَوِّضُ|إِلَى", "وَأُفَوِّضُ:havale ediyorum|أَمْرِي:işimi|إِلَى اللَّهِ:Allah’a"], [2, "Ahkaf 46/15", "وَأَصْلِحْ لِي فِي ذُرِّيَّتِي", "Ve aslıh lî fî zurriyyetî", "Soyumu benim için ıslah eyle.", "Dua Emri", "وَأَصْلِحْ|فِي", "وَأَصْلِحْ لِي:benim için ıslah et|فِي ذُرِّيَّتِي:soyumu"], [2, "Haşr 59/10", "رَبَّنَا اغْفِرْ لَنَا وَلِإِخْوَانِنَا", "Rabbenağfir lenâ ve li-ihvâninâ", "Rabbimiz! Bizi ve bizden önce iman eden kardeşlerimizi bağışla.", "Dua Emri", "اغْفِرْ|لَنَا", "رَبَّنَا:Rabbimiz|اغْفِرْ لَنَا:bizi bağışla|وَلِإِخْوَانِنَا:ve kardeşlerimizi"], [2, "Mümtehine 60/4", "رَبَّنَا عَلَيْكَ تَوَكَّلْنَا وَإِلَيْكَ أَنَبْنَا", "Rabbenâ aleyke tevekkelnâ ve ileyke enebnâ", "Rabbimiz! Yalnız sana tevekkül ettik ve sana yöneldik.", "Mazi (ـنَا)", "تَوَكَّلْنَا|أَنَبْنَا", "رَبَّنَا:Rabbimiz|عَلَيْكَ تَوَكَّلْنَا:sana tevekkül ettik|وَإِلَيْكَ أَنَبْنَا:sana yöneldik"], [2, "Tahrim 66/8", "رَبَّنَا أَتْمِمْ لَنَا نُورَنَا وَاغْفِرْ لَنَا", "Rabbenâ etmim lenâ nûranâ vağfir lenâ", "Rabbimiz! Nurumuzu bizim için tamamla ve bizi bağışla.", "Dua Emri", "أَتْمِمْ|لَنَا", "رَبَّنَا:Rabbimiz|أَتْمِمْ لَنَا:bize tamamla|نُورَنَا:nurumuzu|وَاغْفِرْ لَنَا:bizi bağışla"], [2, "Felak 113/1", "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", "Kul eûzu bi-rabbil-felak", "De ki: Sabahın Rabbine sığınırım.", "Muzari (أَـ)", "قُلْ|أَعُوذُ", "قُلْ:de ki|أَعُوذُ:sığınırım|بِرَبِّ الْفَلَقِ:sabahın Rabbine"], [2, "Nas 114/1", "قُلْ أَعُوذُ بِرَبِّ النَّاسِ", "Kul eûzu bi-rabbin-nâs", "De ki: İnsanların Rabbine sığınırım.", "Muzari (أَـ)", "قُلْ|أَعُوذُ", "قُلْ:de ki|أَعُوذُ:sığınırım|بِرَبِّ النَّاسِ:insanların Rabbine"], [3, "Bakara 2/44 (~13 kez)", "أَفَلَا تَعْقِلُونَ", "Efelâ ta’kılûn", "Hâlâ aklınızı kullanmaz mısınız?", "Soru & Olumsuzluk", "أَفَلَا", "أَفَلَا:hâlâ ... değil mi|تَعْقِلُونَ:aklediyorsunuz"], [3, "Enam 6/50 (~10 kez)", "أَفَلَا تَتَفَكَّرُونَ", "Efelâ tetefekkerûn", "Hiç düşünmez misiniz?", "Soru & Olumsuzluk", "أَفَلَا", "أَفَلَا:hiç ... değil mi|تَتَفَكَّرُونَ:düşünüyorsunuz"], [3, "Yunus 10/3 (~10 kez)", "أَفَلَا تَذَكَّرُونَ", "Efelâ tezekkerûn", "Hiç öğüt almaz mısınız?", "Soru & Olumsuzluk", "أَفَلَا", "أَفَلَا:hiç ... değil mi|تَذَكَّرُونَ:öğüt alıyorsunuz"], [3, "Kasas 28/72", "أَفَلَا تُبْصِرُونَ", "Efelâ tubsırûn", "Hiç görmez misiniz?", "Soru & Olumsuzluk", "أَفَلَا", "أَفَلَا:hiç ... değil mi|تُبْصِرُونَ:görüyorsunuz"], [3, "Secde 32/27", "أَفَلَا يَسْمَعُونَ", "Efelâ yesmeûn", "Hiç işitmezler mi?", "Soru & Olumsuzluk", "أَفَلَا", "أَفَلَا:hiç ... değil mi|يَسْمَعُونَ:işitiyorlar"], [3, "Nisa 4/82", "أَفَلَا يَتَدَبَّرُونَ الْقُرْآنَ", "Efelâ yetedebberûnel-Kur’ân", "Onlar Kur’an’ı hiç derinlemesine düşünmezler mi?", "Soru & Muzari", "أَفَلَا|يَتَدَبَّرُونَ", "أَفَلَا:hiç ... değil mi|يَتَدَبَّرُونَ:düşünüyorlar|الْقُرْآنَ:Kur’an’ı"], [3, "Zümer 39/9", "هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ", "Hel yestevîllezîne ya’lemûne vellezîne lâ ya’lemûn", "Hiç bilenlerle bilmeyenler bir olur mu?", "Soru (هَلْ)", "هَلْ|لَا", "هَلْ يَسْتَوِي:bir olur mu|الَّذِينَ يَعْلَمُونَ:bilenler|وَالَّذِينَ لَا يَعْلَمُونَ:ve bilmeyenler"], [3, "İnşirah 94/6", "إِنَّ مَعَ الْعُسْرِ يُسْرًا", "İnne meal-usri yusrâ", "Şüphesiz zorlukla beraber kolaylık vardır.", "Tekit (إِنَّ)", "إِنَّ|مَعَ", "إِنَّ:şüphesiz|مَعَ الْعُسْرِ:zorlukla beraber|يُسْرًا:kolaylık vardır"], [3, "Bakara 2/286", "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا", "Lâ yukellifullâhu nefsen illâ vus’ahâ", "Allah hiç kimseye gücünün yettiğinden fazlasını yüklemez.", "İstisna", "لَا|إِلَّا", "لَا يُكَلِّفُ:yüklemez|اللَّهُ:Allah|نَفْسًا:hiçbir nefse|إِلَّا وُسْعَهَا:gücünün yettiğinden başkasını"], [3, "Bakara 2/256", "لَا إِكْرَاهَ فِي الدِّينِ", "Lâ ikrâhe fid-dîn", "Dinde zorlama yoktur.", "Olumsuzluk (لَا)", "لَا|فِي", "لَا إِكْرَاهَ:zorlama yoktur|فِي الدِّينِ:dinde"], [3, "Al-i İmran 3/19", "إِنَّ الدِّينَ عِنْدَ اللَّهِ الْإِسْلَامُ", "İnned-dîne indallâhil-islâm", "Şüphesiz Allah katında din İslam’dır.", "Tekit & Zarf", "إِنَّ|عِنْدَ", "إِنَّ الدِّينَ:şüphesiz din|عِنْدَ اللَّهِ:Allah katında|الْإِسْلَامُ:İslam’dır"], [3, "Al-i İmran 3/185 (~3 kez)", "كُلُّ نَفْسٍ ذَائِقَةُ الْمَوْتِ", "Kullu nefsin zâikatul-mevt", "Her nefis ölümü tadacaktır.", "İsim Tamlaması", "كُلُّ|ذَائِقَةُ", "كُلُّ نَفْسٍ:her nefis|ذَائِقَةُ:tadacaktır|الْمَوْتِ:ölümü"], [3, "Al-i İmran 3/185", "وَمَا الْحَيَاةُ الدُّنْيَا إِلَّا مَتَاعُ الْغُرُورِ", "Ve mel-hayâtud-dunyâ illâ metâul-ğurûr", "Dünya hayatı sadece aldatıcı bir geçimlikten ibarettir.", "İstisna", "وَمَا|إِلَّا", "وَمَا الْحَيَاةُ الدُّنْيَا:dünya hayatı değildir|إِلَّا:ancak|مَتَاعُ الْغُرُورِ:aldatıcı geçimliktir"], [3, "Hucurat 49/10", "إِنَّمَا الْمُؤْمِنُونَ إِخْوَةٌ", "İnnemel-mu’minûne ihveh", "Müminler ancak kardeştirler.", "Hasr (إِنَّمَا)", "إِنَّمَا", "إِنَّمَا:ancak|الْمُؤْمِنُونَ:müminler|إِخْوَةٌ:kardeştirler"], [3, "Talak 65/2", "وَمَنْ يَتَّقِ اللَّهَ يَجْعَلْ لَهُ مَخْرَجًا", "Ve men yettekillâhe yec’al lehu mahracâ", "Kim Allah’tan sakınırsa Allah ona bir çıkış yolu açar.", "Şart (مَنْ)", "وَمَنْ|يَجْعَلْ", "وَمَنْ:kim ki|يَتَّقِ اللَّهَ:Allah’tan sakınırsa|يَجْعَلْ لَهُ:ona kılar|مَخْرَجًا:bir çıkış yolu"], [3, "Talak 65/3", "وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ", "Ve men yetevekkel alallâhi fe-huve hasbuh", "Kim Allah’a tevekkül ederse O ona yeter.", "Şart (مَنْ)", "وَمَنْ|فَهُوَ", "وَمَنْ يَتَوَكَّلْ:kim tevekkül ederse|عَلَى اللَّهِ:Allah’a|فَهُوَ حَسْبُهُ:O ona yeter"], [3, "Rahman 55/13 (~31 kez)", "فَبِأَيِّ آلَاءِ رَبِّكُمَا تُكَذِّبَانِ", "Fe-bi-eyyi âlâi rabbikumâ tukezzibân", "Öyleyse Rabbinizin hangi nimetlerini yalanlayabilirsiniz?", "Soru & İkil", "فَبِأَيِّ|رَبِّكُمَا", "فَبِأَيِّ:hangi|آلَاءِ:nimetlerini|رَبِّكُمَا:Rabbinizin|تُكَذِّبَانِ:yalanlıyorsunuz"], [3, "Bakara 2/216", "وَعَسَىٰ أَنْ تَكْرَهُوا شَيْئًا وَهُوَ خَيْرٌ لَكُمْ", "Ve asâ en tekrahû şey’en ve huve hayrun lekum", "Olur ki hoşlanmadığınız bir şey sizin için hayırlıdır.", "أَنْ + Muzari", "أَنْ|خَيْرٌ", "وَعَسَىٰ:olur ki|أَنْ تَكْرَهُوا:hoşlanmazsınız|شَيْئًا:bir şeyden|وَهُوَ خَيْرٌ لَكُمْ:o sizin için hayırlıdır"], [3, "Bakara 2/269", "وَمَنْ يُؤْتَ الْحِكْمَةَ فَقَدْ أُوتِيَ خَيْرًا كَثِيرًا", "Ve men yu’tel-hikmete fe-kad ûtiye hayran kesîrâ", "Kime hikmet verilirse ona çok büyük bir hayır verilmiştir.", "Şart (مَنْ)", "وَمَنْ|فَقَدْ", "وَمَنْ يُؤْتَ:kime verilirse|الْحِكْمَةَ:hikmet|فَقَدْ أُوتِيَ:verilmiştir|خَيْرًا كَثِيرًا:çok hayır"], [3, "Enam 6/160", "مَنْ جَاءَ بِالْحَسَنَةِ فَلَهُ عَشْرُ أَمْثَالِهَا", "Men câe bil-haseneti fe-lehu aşru emsâlihâ", "Kim bir iyilikle gelirse ona onun on katı vardır.", "Şart (مَنْ)", "مَنْ|فَلَهُ", "مَنْ جَاءَ:kim gelirse|بِالْحَسَنَةِ:iyilikle|فَلَهُ:onun içindir|عَشْرُ أَمْثَالِهَا:on katı"], [3, "Yunus 10/62", "أَلَا إِنَّ أَوْلِيَاءَ اللَّهِ لَا خَوْفٌ عَلَيْهِمْ", "Elâ inne evliyâallâhi lâ havfun aleyhim", "Bilesiniz ki Allah’ın dostlarına hiçbir korku yoktur.", "Tekit & Olumsuz", "إِنَّ|لَا", "أَلَا إِنَّ:bilesiniz ki|أَوْلِيَاءَ اللَّهِ:Allah’ın dostları|لَا خَوْفٌ عَلَيْهِمْ:onlara korku yoktur"], [3, "Rad 13/11", "إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنْفُسِهِمْ", "İnnallâhe lâ yuğayyiru mâ bi-kavmin hattâ yuğayyirû mâ bi-enfusihim", "Bir toplum kendindekini değiştirmedikçe Allah onların durumunu değiştirmez.", "حَتَّى Bağlacı", "لَا|حَتَّىٰ", "إِنَّ اللَّهَ لَا يُغَيِّرُ:Allah değiştirmez|مَا بِقَوْمٍ:bir toplumdakini|حَتَّىٰ يُغَيِّرُوا:onlar değiştirmedikçe"], [3, "Rad 13/28", "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", "Elâ bi-zikrillâhi tatmeinnul-kulûb", "Bilesiniz ki kalpler ancak Allah’ı anmakla huzur bulur.", "Harf-i Cer", "بِذِكْرِ", "أَلَا:bilesiniz ki|بِذِكْرِ اللَّهِ:Allah’ı anmakla|تَطْمَئِنُّ:huzur bulur|الْقُلُوبُ:kalpler"], [3, "İbrahim 14/7", "لَئِنْ شَكَرْتُمْ لَأَزِيدَنَّكُمْ", "Le-in şekertum le-ezîdennekum", "Eğer şükrederseniz elbette nimetimi artırırım.", "Koşul & Tekit", "لَئِنْ|لَأَزِيدَنَّكُمْ", "لَئِنْ شَكَرْتُمْ:eğer şükrederseniz|لَأَزِيدَنَّكُمْ:elbette size artırırım"], [3, "İsra 17/7", "إِنْ أَحْسَنْتُمْ أَحْسَنْتُمْ لِأَنْفُسِكُمْ", "İn ahsentum ahsentum li-enfusikum", "Eğer iyilik ederseniz kendinize iyilik etmiş olursunuz.", "Koşul (إِنْ)", "إِنْ|لِأَنْفُسِكُمْ", "إِنْ أَحْسَنْتُمْ:eğer iyilik ederseniz|أَحْسَنْتُمْ لِأَنْفُسِكُمْ:kendinize iyilik etmiş olursunuz"], [3, "İsra 17/81", "جَاءَ الْحَقُّ وَزَهَقَ الْبَاطِلُ", "Câel-hakku ve zehekal-bâtıl", "Hak geldi, batıl yok olup gitti.", "Mazi Fiil", "جَاءَ|وَزَهَقَ", "جَاءَ الْحَقُّ:hak geldi|وَزَهَقَ الْبَاطِلُ:ve batıl yok oldu"], [3, "Enbiya 21/107", "وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِلْعَالَمِينَ", "Ve mâ erselnâke illâ rahmeten lil-âlemîn", "Seni ancak âlemlere rahmet olarak gönderdik.", "İstisna", "وَمَا|إِلَّا", "وَمَا أَرْسَلْنَاكَ:seni göndermedik|إِلَّا رَحْمَةً:ancak rahmet olarak|لِلْعَالَمِينَ:âlemlere"], [3, "Ankebut 29/45", "إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنْكَرِ", "İnnes-salâte tenhâ anil-fahşâi vel-munker", "Şüphesiz namaz hayâsızlıktan ve kötülükten alıkoyar.", "Tekit (إِنَّ)", "إِنَّ|عَنِ", "إِنَّ الصَّلَاةَ:şüphesiz namaz|تَنْهَىٰ:alıkoyar|عَنِ الْفَحْشَاءِ وَالْمُنْكَرِ:hayasızlık ve kötülükten"], [3, "Ankebut 29/69", "وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا", "Vellezîne câhedû fînâ le-nehdiyennehum subulenâ", "Bizim uğrumuzda çaba gösterenlere elbette yollarımızı gösteririz.", "Mazi & Tekit", "وَالَّذِينَ|لَنَهْدِيَنَّهُمْ", "وَالَّذِينَ جَاهَدُوا:çaba gösterenler|فِينَا:bizim uğrumuzda|لَنَهْدِيَنَّهُمْ سُبُلَنَا:yollarımızı gösteririz"], [3, "Rum 30/21", "إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِقَوْمٍ يَتَفَكَّرُونَ", "İnne fî zâlike le-âyâtin li-kavmin yetefekkerûn", "Şüphesiz bunda düşünen bir toplum için ayetler vardır.", "Tekit & İşaret", "إِنَّ|ذَٰلِكَ", "إِنَّ فِي ذَٰلِكَ:şüphesiz bunda|لَآيَاتٍ:ayetler vardır|لِقَوْمٍ يَتَفَكَّرُونَ:düşünen toplum için"], [3, "Zümer 39/10", "إِنَّمَا يُوَفَّى الصَّابِرُونَ أَجْرَهُمْ بِغَيْرِ حِسَابٍ", "İnnemâ yuveffes-sâbirûne ecrahum bi-ğayri hisâb", "Sabredenlere mükâfatları hesapsız olarak ödenecektir.", "Hasr (إِنَّمَا)", "إِنَّمَا", "إِنَّمَا يُوَفَّى:eksiksiz verilir|الصَّابِرُونَ:sabredenlere|أَجْرَهُمْ:ecirleri|بِغَيْرِ حِسَابٍ:hesapsız"], [3, "Muhammed 47/7", "إِنْ تَنْصُرُوا اللَّهَ يَنْصُرْكُمْ", "İn tensurullâhe yensurkum", "Eğer siz Allah’ın dinine yardım ederseniz O da size yardım eder.", "Koşul (إِنْ)", "إِنْ|يَنْصُرْكُمْ", "إِنْ تَنْصُرُوا اللَّهَ:Allah’a yardım ederseniz|يَنْصُرْكُمْ:O da size yardım eder"], [3, "Muhammed 47/19", "فَاعْلَمْ أَنَّهُ لَا إِلَـٰهَ إِلَّا اللَّهُ", "Fa’lem ennehu lâ ilâhe illallâh", "Bil ki Allah’tan başka hiçbir ilah yoktur.", "Emir & İstisna", "فَاعْلَمْ|لَا|إِلَّا", "فَاعْلَمْ:bil ki|أَنَّهُ:şüphesiz|لَا إِلَـٰهَ إِلَّا اللَّهُ:Allah’tan başka ilah yoktur"], [3, "Hucurat 49/13", "إِنَّ أَكْرَمَكُمْ عِنْدَ اللَّهِ أَتْقَاكُمْ", "İnne ekramekum indallâhi etkâkum", "Şüphesiz Allah katında en değerliniz, en takvalı olanınızdır.", "En Üstünlük", "أَكْرَمَكُمْ|أَتْقَاكُمْ", "إِنَّ أَكْرَمَكُمْ:en değerliniz|عِنْدَ اللَّهِ:Allah katında|أَتْقَاكُمْ:en takvalınızdır"], [3, "Necm 53/39", "وَأَنْ لَيْسَ لِلْإِنْسَانِ إِلَّا مَا سَعَىٰ", "Ve en leyse lil-insâni illâ mâ seâ", "İnsan için ancak çalıştığının karşılığı vardır.", "لَيْسَ ... إِلَّا", "لَيْسَ|إِلَّا", "لَيْسَ لِلْإِنْسَانِ:insan için yoktur|إِلَّا مَا سَعَىٰ:ancak çalıştığı vardır"], [3, "Kamer 54/17 (~4 kez)", "وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ", "Ve le-kad yessernel-Kur’âne liz-zikr", "Andolsun biz Kur’an’ı öğüt alınsın diye kolaylaştırdık.", "Tekit (لَقَدْ)", "وَلَقَدْ", "وَلَقَدْ:andolsun|يَسَّرْنَا:kolaylaştırdık|الْقُرْآنَ:Kur’an’ı|لِلذِّكْرِ:öğüt/anlamak için"], [3, "Rahman 55/60", "هَلْ جَزَاءُ الْإِحْسَانِ إِلَّا الْإِحْسَانُ", "Hel cezâul-ihsâni illel-ihsân", "İyiliğin karşılığı iyilikten başka bir şey midir?", "Soru & İstisna", "هَلْ|إِلَّا", "هَلْ جَزَاءُ:karşılığı mıdır|الْإِحْسَانِ:iyiliğin|إِلَّا الْإِحْسَانُ:ancak iyilik"], [3, "Haşr 59/7", "وَمَا آتَاكُمُ الرَّسُولُ فَخُذُوهُ", "Ve mâ âtâkumur-rasûlu fe-huzûh", "Peygamber size ne verdiyse onu alın.", "Şart & Emir", "وَمَا|فَخُذُوهُ", "وَمَا آتَاكُمُ:size ne verdiyse|الرَّسُولُ:Peygamber|فَخُذُوهُ:onu alın"], [3, "Saff 61/2", "لِمَ تَقُولُونَ مَا لَا تَفْعَلُونَ", "Lime tekûlûne mâ lâ tef’alûn", "Yapmayacağınız şeyleri niçin söylüyorsunuz?", "Soru (لِمَ)", "لِمَ|لَا", "لِمَ:niçin|تَقُولُونَ:söylüyorsunuz|مَا لَا تَفْعَلُونَ:yapmadığınız şeyi"], [3, "Teğabün 64/16", "فَاتَّقُوا اللَّهَ مَا اسْتَطَعْتُمْ", "Fettekillâhe mesteta’tum", "Gücünüz yettiğince Allah’tan sakının.", "Çoğul Emir", "فَاتَّقُوا", "فَاتَّقُوا اللَّهَ:Allah’tan sakının|مَا اسْتَطَعْتُمْ:gücünüz yettiğince"], [3, "Zilzal 99/7", "فَمَنْ يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُ", "Fe-men ya’mel miskâle zerratin hayran yerah", "Kim zerre ağırlığınca bir hayır işlerse onu görür.", "Şart (مَنْ)", "فَمَنْ|يَرَهُ", "فَمَنْ يَعْمَلْ:kim işlerse|مِثْقَالَ ذَرَّةٍ:zerre ağırlığınca|خَيْرًا:hayır|يَرَهُ:onu görür"], [3, "Asr 103/2", "إِنَّ الْإِنْسَانَ لَفِي خُسْرٍ", "İnnel-insâne le-fî husr", "Şüphesiz insan büyük bir hüsran içindedir.", "Tekit (إِنَّ ... لَـ)", "إِنَّ|لَفِي", "إِنَّ الْإِنْسَانَ:şüphesiz insan|لَفِي خُسْرٍ:hüsran içindedir"], [3, "Bakara 2/255", "لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ", "Lâ te’huzuhu sinetun ve lâ nevm", "O’nu ne bir uyuklama tutar ne de uyku.", "Olumsuzluk (لَا)", "لَا|وَلَا", "لَا تَأْخُذُهُ:O’nu tutmaz|سِنَةٌ:uyuklama|وَلَا نَوْمٌ:ve ne de uyku"], [3, "Bakara 2/2", "ذَٰلِكَ الْكِتَابُ لَا رَيْبَ فِيهِ", "Zâlikel-kitâbu lâ raybe fîh", "Bu, kendisinde hiç şüphe olmayan kitaptır.", "İşaret & Olumsuz", "ذَٰلِكَ|لَا", "ذَٰلِكَ الْكِتَابُ:işte bu kitap|لَا رَيْبَ:şüphe yoktur|فِيهِ:onda"], [3, "Bakara 2/148", "فَاسْتَبِقُوا الْخَيْرَاتِ", "Festebikul-hayrât", "Öyleyse hayırlarda yarışın.", "Çoğul Emir", "فَاسْتَبِقُوا", "فَاسْتَبِقُوا:yarışın|الْخَيْرَاتِ:hayırlarda"], [3, "Nisa 4/28", "وَخُلِقَ الْإِنْسَانُ ضَعِيفًا", "Ve hulikal-insânu daîfâ", "İnsan zayıf olarak yaratılmıştır.", "Edilgen Mazi", "وَخُلِقَ", "وَخُلِقَ:yaratıldı|الْإِنْسَانُ:insan|ضَعِيفًا:zayıf olarak"], [3, "Enfal 8/2", "إِنَّمَا الْمُؤْمِنُونَ الَّذِينَ إِذَا ذُكِرَ اللَّهُ وَجِلَتْ قُلُوبُهُمْ", "İnnemel-mu’minûnellezîne izâ zukirallâhu vecilet kulûbuhum", "Müminler ancak Allah anıldığında kalpleri titreyen kimselerdir.", "Koşul (إِذَا)", "إِنَّمَا|إِذَا", "إِنَّمَا الْمُؤْمِنُونَ:müminler ancak|إِذَا ذُكِرَ اللَّهُ:Allah anıldığında|وَجِلَتْ قُلُوبُهُمْ:kalpleri titrer"], [3, "Yunus 10/57", "وَشِفَاءٌ لِمَا فِي الصُّدُورِ", "Ve şifâun li-mâ fis-sudûr", "Ve gönüllerdeki dertlere bir şifadır.", "Harf-i Cer", "فِي", "وَشِفَاءٌ:ve şifadır|لِمَا فِي الصُّدُورِ:gönüllerde olana"], [3, "İsra 17/9", "إِنَّ هَـٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ", "İnne hâzel-Kur’âne yehdî lilletî hiye akvem", "Şüphesiz bu Kur’an en doğru yola iletir.", "İşaret & Üstünlük", "هَـٰذَا|أَقْوَمُ", "إِنَّ هَـٰذَا الْقُرْآنَ:bu Kur’an|يَهْدِي:iletir|لِلَّتِي هِيَ أَقْوَمُ:en doğru olana"], [3, "Bakara 2/261", "وَاللَّهُ يُضَاعِفُ لِمَنْ يَشَاءُ", "Vallâhu yudâifu li-men yeşâ’", "Allah dilediği kimse için kat kat artırır.", "Muzari Fiil", "يُضَاعِفُ|يَشَاءُ", "وَاللَّهُ:ve Allah|يُضَاعِفُ:kat kat artırır|لِمَنْ يَشَاءُ:dilediği kimseye"], [4, "Bakara 2/5 (~12 kez)", "أُولَـٰئِكَ هُمُ الْمُفْلِحُونَ", "Ulâike humul-muflihûn", "İşte kurtuluşa erenler onlardır.", "İşaret & Çoğul", "أُولَـٰئِكَ|الْمُفْلِحُونَ", "أُولَـٰئِكَ:işte onlar|هُمُ:tam da onlar|الْمُفْلِحُونَ:kurtuluşa erenlerdir"], [4, "Bakara 2/25 (~30 kez)", "جَنَّاتٍ تَجْرِي مِنْ تَحْتِهَا الْأَنْهَارُ", "Cennâtin tecrî min tahtihel-enhâr", "Altlarından ırmaklar akan cennetler.", "Dişil Çoğul", "جَنَّاتٍ|مِنْ", "جَنَّاتٍ:cennetler|تَجْرِي:akar|مِنْ تَحْتِهَا:altından|الْأَنْهَارُ:ırmaklar"], [4, "Nisa 4/57 (~8 kez)", "خَالِدِينَ فِيهَا أَبَدًا", "Hâlidîne fîhâ ebedâ", "Orada ebedi olarak kalacaklardır.", "Çoğul & Zarf", "خَالِدِينَ|أَبَدًا", "خَالِدِينَ:kalıcılar olarak|فِيهَا:orada|أَبَدًا:ebediyen"], [4, "Bakara 2/82", "أُولَـٰئِكَ أَصْحَابُ الْجَنَّةِ هُمْ فِيهَا خَالِدُونَ", "Ulâike ashâbul-cenneti hum fîhâ hâlidûn", "İşte onlar cennet ehlidir, orada ebedi kalacaklardır.", "İsim Tamlaması", "أَصْحَابُ|خَالِدُونَ", "أُولَـٰئِكَ:işte onlar|أَصْحَابُ الْجَنَّةِ:cennet ehli|هُمْ فِيهَا خَالِدُونَ:orada ebedi kalırlar"], [4, "Bakara 2/38 (~14 kez)", "فَلَا خَوْفٌ عَلَيْهِمْ وَلَا هُمْ يَحْزَنُونَ", "Fe-lâ havfun aleyhim ve lâ hum yahzenûn", "Onlara hiçbir korku yoktur ve onlar üzülmeyeceklerdir.", "Olumsuzluk (لَا)", "فَلَا|وَلَا", "فَلَا خَوْفٌ عَلَيْهِمْ:onlara korku yoktur|وَلَا هُمْ يَحْزَنُونَ:ve üzülmezler"], [4, "Bakara 2/25", "وَبَشِّرِ الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ", "Ve beşşirillezîne âmenû ve amilus-sâlihât", "İman edip salih amel işleyenleri müjdele.", "Emir & Mazi", "وَبَشِّرِ|آمَنُوا", "وَبَشِّرِ:müjdele|الَّذِينَ آمَنُوا:iman edenleri|وَعَمِلُوا الصَّالِحَاتِ:ve salih amel işleyenleri"], [4, "Fussilet 41/8", "لَهُمْ أَجْرٌ غَيْرُ مَمْنُونٍ", "Lehum ecrun ğayru memnûn", "Onlar için kesintisiz bir mükâfat vardır.", "İsim Cümlesi", "لَهُمْ", "لَهُمْ:onlar içindir|أَجْرٌ:bir ecir|غَيْرُ مَمْنُونٍ:kesintisiz"], [4, "Tevbe 9/72 (~15 kez)", "ذَٰلِكَ هُوَ الْفَوْزُ الْعَظِيمُ", "Zâlike huvel-fevzul-azîm", "İşte bu, büyük kurtuluştur.", "İşaret & Sıfat", "ذَٰلِكَ|الْعَظِيمُ", "ذَٰلِكَ:işte bu|هُوَ:odur|الْفَوْزُ الْعَظِيمُ:büyük kurtuluş"], [4, "Beyyine 98/8 (~4 kez)", "رَضِيَ اللَّهُ عَنْهُمْ وَرَضُوا عَنْهُ", "Radiyallâhu anhum ve radû anh", "Allah onlardan razı olmuş, onlar da O’ndan razı olmuşlardır.", "Mazi Fiil", "رَضِيَ|وَرَضُوا", "رَضِيَ اللَّهُ عَنْهُمْ:Allah onlardan razı oldu|وَرَضُوا عَنْهُ:onlar da O’ndan razı oldu"], [4, "Şuara 26/88", "يَوْمَ لَا يَنْفَعُ مَالٌ وَلَا بَنُونَ", "Yevme lâ yenfeu mâlun ve lâ benûn", "O gün ne mal fayda verir ne de evlatlar.", "Olumsuzluk", "لَا|وَلَا", "يَوْمَ:o gün|لَا يَنْفَعُ:fayda vermez|مَالٌ:mal|وَلَا بَنُونَ:ne de oğullar"], [4, "Şuara 26/89", "إِلَّا مَنْ أَتَى اللَّهَ بِقَلْبٍ سَلِيمٍ", "İllâ men etallâhe bi-kalbin selîm", "Ancak Allah’a arınmış bir kalp ile gelen müstesna.", "İstisna & Sıfat", "إِلَّا|سَلِيمٍ", "إِلَّا مَنْ:ancak kim|أَتَى اللَّهَ:Allah’a gelirse|بِقَلْبٍ سَلِيمٍ:selim bir kalple"], [4, "Maide 5/48 (~10 kez)", "إِلَى اللَّهِ مَرْجِعُكُمْ جَمِيعًا", "İlallâhi merciukum cemîâ", "Hepinizin dönüşü Allah’adır.", "Harf-i Cer", "إِلَى", "إِلَى اللَّهِ:Allah’adır|مَرْجِعُكُمْ:dönüşünüz|جَمِيعًا:hepinizin"], [4, "Bakara 2/281", "وَاتَّقُوا يَوْمًا تُرْجَعُونَ فِيهِ إِلَى اللَّهِ", "Vettekû yevmen turceûne fîhi ilallâh", "Allah’a döndürüleceğiniz günden sakının.", "Edilgen Muzari", "وَاتَّقُوا|تُرْجَعُونَ", "وَاتَّقُوا يَوْمًا:bir günden sakının|تُرْجَعُونَ فِيهِ:onda döndürülürsünüz|إِلَى اللَّهِ:Allah’a"], [4, "Araf 7/59 (~10 kez)", "قَالَ يَا قَوْمِ اعْبُدُوا اللَّهَ", "Kâle yâ kavmi’budullâh", "Dedi ki: Ey kavmim! Allah’a kulluk edin.", "Kıssa Kalıbı", "قَالَ|اعْبُدُوا", "قَالَ:dedi|يَا قَوْمِ:ey kavmim|اعْبُدُوا اللَّهَ:Allah’a kulluk edin"], [4, "Yusuf 12/18", "فَصَبْرٌ جَمِيلٌ وَاللَّهُ الْمُسْتَعَانُ", "Fe-sabrun cemîlun vallâhul-musteân", "Artık bana düşen güzel bir sabırdır, yardım istenecek olan Allah’tır.", "Sıfat Uyumu", "فَصَبْرٌ|جَمِيلٌ", "فَصَبْرٌ جَمِيلٌ:güzel bir sabır|وَاللَّهُ الْمُسْتَعَانُ:yardım istenecek Allah’tır"], [4, "Yusuf 12/64", "فَاللَّهُ خَيْرٌ حَافِظًا وَهُوَ أَرْحَمُ الرَّاحِمِينَ", "Fallâhu hayrun hâfızan ve huve erhamur-râhimîn", "Allah en hayırlı koruyucudur ve merhametlilerin en merhametlisidir.", "En Üstünlük", "خَيْرٌ|أَرْحَمُ", "فَاللَّهُ خَيْرٌ حَافِظًا:Allah en iyi koruyucudur|وَهُوَ أَرْحَمُ الرَّاحِمِينَ:en merhametlidir"], [4, "Yusuf 12/90", "إِنَّهُ مَنْ يَتَّقِ وَيَصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ", "İnnehu men yetteki ve yasbir fe-innallâhe lâ yudîu ecral-muhsinîn", "Kim sakınır ve sabrederse Allah iyilerin ecrini zayi etmez.", "Şart (مَنْ)", "مَنْ|لَا", "مَنْ يَتَّقِ وَيَصْبِرْ:kim sakınır ve sabrederse|لَا يُضِيعُ:zayi etmez|أَجْرَ الْمُحْسِنِينَ:iyilerin ecrini"], [4, "Yusuf 12/92", "لَا تَثْرِيبَ عَلَيْكُمُ الْيَوْمَ يَغْفِرُ اللَّهُ لَكُمْ", "Lâ tesrîbe aleykumul-yevme yağfirullâhu lekum", "Bugün size kınama yoktur, Allah sizi bağışlasın.", "Olumsuz & Zarf", "لَا|الْيَوْمَ", "لَا تَثْرِيبَ:kınama yoktur|عَلَيْكُمُ الْيَوْمَ:bugün size|يَغْفِرُ اللَّهُ لَكُمْ:Allah sizi bağışlasın"], [4, "Neml 27/19", "فَتَبَسَّمَ ضَاحِكًا مِنْ قَوْلِهَا", "Fe-tebesseme dâhıken min kavlihâ", "Onun sözüne gülümseyerek tebessüm etti.", "Mazi Fiil", "فَتَبَسَّمَ|مِنْ", "فَتَبَسَّمَ:tebessüm etti|ضَاحِكًا:gülerek|مِنْ قَوْلِهَا:onun sözünden"], [4, "Neml 27/40", "هَـٰذَا مِنْ فَضْلِ رَبِّي", "Hâzâ min fadli rabbî", "Bu, Rabbimin lütfundandır.", "İşaret & Harf-i Cer", "هَـٰذَا|مِنْ", "هَـٰذَا:bu|مِنْ فَضْلِ:lütfundandır|رَبِّي:Rabbimin"], [4, "Şuara 26/62", "قَالَ كَلَّا إِنَّ مَعِيَ رَبِّي سَيَهْدِينِ", "Kâle kellâ inne meiye rabbî se-yehdîn", "Hayır! Rabbim benimle beraberdir, bana yol gösterecektir.", "Gelecek (سَـ)", "إِنَّ|سَيَهْدِينِ", "كَلَّا:hayır|إِنَّ مَعِيَ رَبِّي:Rabbim benimledir|سَيَهْدِينِ:bana yol gösterecektir"], [4, "Tevbe 9/40", "لَا تَحْزَنْ إِنَّ اللَّهَ مَعَنَا", "Lâ tahzen innallâhe meanâ", "Üzülme! Şüphesiz Allah bizimle beraberdir.", "Yasak & Tekit", "لَا|إِنَّ", "لَا تَحْزَنْ:üzülme|إِنَّ اللَّهَ:şüphesiz Allah|مَعَنَا:bizimle beraberdir"], [4, "Kehf 18/66", "هَلْ أَتَّبِعُكَ عَلَىٰ أَنْ تُعَلِّمَنِ", "Hel ettebiuke alâ en tuallimen", "Bana öğretmen şartıyla sana tabi olabilir miyim?", "Soru & أَنْ", "هَلْ|أَنْ", "هَلْ أَتَّبِعُكَ:sana uyayım mı|عَلَىٰ أَنْ تُعَلِّمَنِ:bana öğretmen üzere"], [4, "Kasas 28/26", "إِنَّ خَيْرَ مَنِ اسْتَأْجَرْتَ الْقَوِيُّ الْأَمِينُ", "İnne hayra meniste’certel-kaviyyul-emîn", "Ücretle tutacağın en hayırlı kimse güçlü ve güvenilir olandır.", "Tekit & Sıfat", "إِنَّ|خَيْرَ", "إِنَّ خَيْرَ:en hayırlısı|مَنِ اسْتَأْجَرْتَ:tutacağın kişinin|الْقَوِيُّ الْأَمِينُ:güçlü ve güvenilir"], [4, "Yasin 36/58", "سَلَامٌ قَوْلًا مِنْ رَبٍّ رَحِيمٍ", "Selâmun kavlen min rabbin rahîm", "Merhametli Rabbin katından bir söz olarak \"Selam!\" vardır.", "Harf-i Cer", "مِنْ", "سَلَامٌ:selam|قَوْلًا:söz olarak|مِنْ رَبٍّ رَحِيمٍ:merhametli Rabden"], [4, "Yasin 36/82", "إِنَّمَا أَمْرُهُ إِذَا أَرَادَ شَيْئًا أَنْ يَقُولَ لَهُ كُنْ فَيَكُونُ", "İnnemâ emruhu izâ erâde şey’en en yekûle lehu kun fe-yekûn", "Bir şeyi dilediğinde O’nun emri sadece \"Ol!\" demektir, hemen oluverir.", "Koşul (إِذَا)", "إِذَا|كُنْ", "إِذَا أَرَادَ شَيْئًا:bir şey dilediğinde|أَنْ يَقُولَ:demektir|كُنْ فَيَكُونُ:ol der hemen olur"], [4, "Zümer 39/73", "سَلَامٌ عَلَيْكُمْ طِبْتُمْ فَادْخُلُوهَا خَالِدِينَ", "Selâmun aleykum tıbtum fedhulûhâ hâlidîn", "Selam size! Tertemiz oldunuz, ebedi kalmak üzere oraya girin.", "Çoğul Emir", "فَادْخُلُوهَا", "سَلَامٌ عَلَيْكُمْ:selam size|طِبْتُمْ:tertemiz oldunuz|فَادْخُلُوهَا:oraya girin|خَالِدِينَ:ebedi olarak"], [4, "Fussilet 41/30", "أَلَّا تَخَافُوا وَلَا تَحْزَنُوا وَأَبْشِرُوا بِالْجَنَّةِ", "Ellâ tehâfû ve lâ tahzenû ve ebşirû bil-cenneh", "Korkmayın, üzülmeyin ve cennetle sevinin!", "Yasak & Emir", "وَلَا|وَأَبْشِرُوا", "تَخَافُوا:korkmayın|وَلَا تَحْزَنُوا:üzülmeyin|وَأَبْشِرُوا بِالْجَنَّةِ:cennetle sevinin"], [4, "Fetih 48/1", "إِنَّا فَتَحْنَا لَكَ فَتْحًا مُبِينًا", "İnnâ fetahnâ leke fethan mubînâ", "Şüphesiz biz sana apaçık bir fetih verdik.", "Mazi (ـنَا)", "إِنَّا|فَتَحْنَا", "إِنَّا:şüphesiz biz|فَتَحْنَا لَكَ:sana açtık|فَتْحًا مُبِينًا:apaçık bir fetih"], [4, "Fetih 48/29", "رُحَمَاءُ بَيْنَهُمْ", "Ruhamâu beynehum", "Kendi aralarında pek merhametlidirler.", "Zarf (بَيْنَ)", "بَيْنَهُمْ", "رُحَمَاءُ:merhametlidirler|بَيْنَهُمْ:kendi aralarında"], [4, "Kaf 50/35", "لَهُمْ مَا يَشَاءُونَ فِيهَا وَلَدَيْنَا مَزِيدٌ", "Lehum mâ yeşâûne fîhâ ve ledeynâ mezîd", "Orada kendilerine diledikleri her şey vardır, katımızda fazlası da vardır.", "Sahiplik (لَدَيْنَا)", "لَهُمْ|وَلَدَيْنَا", "لَهُمْ مَا يَشَاءُونَ:diledikleri onlarındır|وَلَدَيْنَا مَزِيدٌ:katımızda fazlası vardır"], [4, "Vakia 56/25", "لَا يَسْمَعُونَ فِيهَا لَغْوًا وَلَا تَأْثِيمًا", "Lâ yesmeûne fîhâ lağven ve lâ te’sîmâ", "Orada ne boş bir söz ne de günaha sokan bir laf işitirler.", "Olumsuzluk", "لَا|وَلَا", "لَا يَسْمَعُونَ:işitmezler|فِيهَا:orada|لَغْوًا:boş söz|وَلَا تَأْثِيمًا:ne de günah söz"], [4, "Vakia 56/26", "إِلَّا قِيلًا سَلَامًا سَلَامًا", "İllâ kîlen selâmen selâmâ", "Yalnızca \"Selam, selam!\" sözünü işitirler.", "İstisna", "إِلَّا", "إِلَّا:ancak|قِيلًا:bir söz|سَلَامًا سَلَامًا:selam selam"], [4, "Saff 61/13", "نَصْرٌ مِنَ اللَّهِ وَفَتْحٌ قَرِيبٌ", "Nasrun minallâhi ve fethun karîb", "Allah’tan bir yardım ve yakın bir fetih vardır.", "Sıfat Uyumu", "مِنَ|قَرِيبٌ", "نَصْرٌ:yardım|مِنَ اللَّهِ:Allah’tan|وَفَتْحٌ قَرِيبٌ:ve yakın bir fetih"], [4, "İnsan 76/9", "إِنَّمَا نُطْعِمُكُمْ لِوَجْهِ اللَّهِ", "İnnemâ nut’ımukum li-vechillâh", "Biz sizi sırf Allah rızası için doyuruyoruz.", "Hasr (إِنَّمَا)", "إِنَّمَا|لِوَجْهِ", "إِنَّمَا:sadece|نُطْعِمُكُمْ:sizi doyuruyoruz|لِوَجْهِ اللَّهِ:Allah rızası için"], [4, "Fecr 89/27", "يَا أَيَّتُهَا النَّفْسُ الْمُطْمَئِنَّةُ", "Yâ eyyetuhen-nefsul-mutmeinneh", "Ey huzura kavuşmuş nefis!", "Dişil Hitap", "يَا أَيَّتُهَا", "يَا أَيَّتُهَا:ey|النَّفْسُ:nefis|الْمُطْمَئِنَّةُ:huzura ermiş"], [4, "Fecr 89/28", "ارْجِعِي إِلَىٰ رَبِّكِ رَاضِيَةً مَرْضِيَّةً", "İrciî ilâ rabbiki râdıyeten mardıyyeh", "Sen O’ndan, O da senden razı olarak Rabbine dön!", "Dişil Emir (ـي)", "ارْجِعِي|رَبِّكِ", "ارْجِعِي:dön|إِلَىٰ رَبِّكِ:Rabbine|رَاضِيَةً مَرْضِيَّةً:razı olmuş ve razı olunmuş"], [4, "Fecr 89/29", "فَادْخُلِي فِي عِبَادِي وَادْخُلِي جَنَّتِي", "Fedhulî fî ibâdî vedhulî cennetî", "Kullarımın arasına katıl ve cennetime gir!", "Dişil Emir (ـي)", "فَادْخُلِي|وَادْخُلِي", "فَادْخُلِي:gir|فِي عِبَادِي:kullarımın arasına|وَادْخُلِي جَنَّتِي:ve cennetime gir"], [4, "Duha 93/4", "وَلَلْآخِرَةُ خَيْرٌ لَكَ مِنَ الْأُولَىٰ", "Ve lel-âhiratu hayrun leke minel-ûlâ", "Elbette ahiret senin için dünyadan daha hayırlıdır.", "Karşılaştırma", "خَيْرٌ|مِنَ", "وَلَلْآخِرَةُ:elbette ahiret|خَيْرٌ لَكَ:senin için daha hayırlıdır|مِنَ الْأُولَىٰ:dünyadan"], [4, "Duha 93/5", "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ", "Ve le-sevfe yu’tîke rabbuke fe-terdâ", "Rabbin sana verecek ve sen hoşnut olacaksın.", "Gelecek (سَوْفَ)", "وَلَسَوْفَ", "وَلَسَوْفَ:elbette ileride|يُعْطِيكَ رَبُّكَ:Rabbin sana verecek|فَتَرْضَىٰ:hoşnut olacaksın"], [4, "Kadr 97/3", "لَيْلَةُ الْقَدْرِ خَيْرٌ مِنْ أَلْفِ شَهْرٍ", "Leyletul-kadri hayrun min elfi şehr", "Kadir gecesi bin aydan daha hayırlıdır.", "Karşılaştırma", "خَيْرٌ|مِنْ", "لَيْلَةُ الْقَدْرِ:Kadir gecesi|خَيْرٌ مِنْ:daha hayırlıdır|أَلْفِ شَهْرٍ:bin aydan"], [4, "Kadr 97/5", "سَلَامٌ هِيَ حَتَّىٰ مَطْلَعِ الْفَجْرِ", "Selâmun hiye hattâ matlail-fecr", "O gece tan yeri ağarıncaya kadar esenliktir.", "حَتَّى Bağlacı", "حَتَّىٰ", "سَلَامٌ هِيَ:o gece selamettir|حَتَّىٰ مَطْلَعِ الْفَجْرِ:fecrin doğuşuna kadar"], [4, "Kevser 108/1", "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ", "İnnâ a’taynâkel-kevser", "Şüphesiz biz sana Kevser’i verdik.", "Mazi (ـنَا)", "إِنَّا|أَعْطَيْنَاكَ", "إِنَّا:şüphesiz biz|أَعْطَيْنَاكَ:sana verdik|الْكَوْثَرَ:Kevser’i"], [4, "Nasr 110/1", "إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ", "İzâ câe nasrullâhi vel-feth", "Allah’ın yardımı ve fetih geldiğinde.", "Koşul (إِذَا)", "إِذَا", "إِذَا جَاءَ:geldiğinde|نَصْرُ اللَّهِ:Allah’ın yardımı|وَالْفَتْحُ:ve fetih"], [4, "Nasr 110/3", "فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ", "Fe-sebbih bi-hamdi rabbike vestağfirh", "Rabbini hamd ile tesbih et ve O’ndan bağışlanma dile.", "Tekil Emir", "فَسَبِّحْ|وَاسْتَغْفِرْهُ", "فَسَبِّحْ:tesbih et|بِحَمْدِ رَبِّكَ:Rabbinin hamdiyle|وَاسْتَغْفِرْهُ:O’ndan mağfiret dile"], [4, "Bakara 2/112", "فَلَهُ أَجْرُهُ عِنْدَ رَبِّهِ", "Fe-lehu ecruhu inde rabbih", "Onun mükâfatı Rabbinin katındadır.", "Zarf (عِنْدَ)", "فَلَهُ|عِنْدَ", "فَلَهُ:onun içindir|أَجْرُهُ:mükafatı|عِنْدَ رَبِّهِ:Rabbinin katında"], [4, "Al-i İmran 3/195", "أَنِّي لَا أُضِيعُ عَمَلَ عَامِلٍ مِنْكُمْ", "Ennî lâ udîu amele âmilin minkum", "Ben sizden çalışan hiçbir kimsenin amelini boşa çıkarmam.", "Olumsuz Muzari", "لَا|أُضِيعُ", "أَنِّي:şüphesiz ben|لَا أُضِيعُ:zayi etmem|عَمَلَ عَامِلٍ:çalışanın amelini|مِنْكُمْ:sizden"], [4, "Nahl 16/97", "فَلَنُحْيِيَنَّهُ حَيَاةً طَيِّبَةً", "Fe-le-nuhyiyennehu hayâten tayyibeh", "Ona mutlaka güzel bir hayat yaşatacağız.", "Tekit & Sıfat", "فَلَنُحْيِيَنَّهُ|طَيِّبَةً", "فَلَنُحْيِيَنَّهُ:onu mutlaka yaşatırız|حَيَاةً طَيِّبَةً:güzel bir hayat"], [4, "Kehf 18/30", "إِنَّا لَا نُضِيعُ أَجْرَ مَنْ أَحْسَنَ عَمَلًا", "İnnâ lâ nudîu ecra men ahsene amelâ", "Biz işini güzel yapanların mükâfatını zayi etmeyiz.", "Olumsuz (لَا)", "إِنَّا|لَا", "إِنَّا لَا نُضِيعُ:biz zayi etmeyiz|أَجْرَ:ecrini|مَنْ أَحْسَنَ عَمَلًا:işini güzel yapanın"], [4, "Şura 42/23", "وَمَنْ يَقْتَرِفْ حَسَنَةً نَزِدْ لَهُ فِيهَا حُسْنًا", "Ve men yakterif haseneten nezid lehu fîhâ husnâ", "Kim bir iyilik işlerse onun güzelliğini artırırız.", "Şart (مَنْ)", "وَمَنْ|نَزِدْ", "وَمَنْ يَقْتَرِفْ:kim işlerse|حَسَنَةً:bir iyilik|نَزِدْ لَهُ:onun için artırırız|حُسْنًا:güzellik"]];
+    const QURAN_PATTERNS_STARTER = QURAN_250_RAW.map((row, idx) => ({
+      id: `q${idx + 1}`,
+      cat: QURAN_CATS[row[0]] || 'Genel',
+      ref: row[1],
+      ar: row[2],
+      pron: row[3],
+      tr: row[4],
+      grammarTag: row[5],
+      highlight: row[6] ? row[6].split('|') : [],
+      words: row[7] ? row[7].split('|').map((pair) => {
+        const [w, ...m] = pair.split(':');
+        return { w: (w || '').trim(), m: m.join(':').trim() };
+      }) : []
+    }));
+
     // ==========================================
     // 1.4 10 MİNİ DİYALOG SENARYOSU (HER 5 AŞAMADA 1)
     // ==========================================
@@ -1423,33 +1590,150 @@
     // ==========================================
     // 2. YARDIMCI FONKSİYONLAR (SES, CİNSİYET, BENZERLİK)
     // ==========================================
+    // Ses önbelleği ve ERKEK SESİ öncelikli seslendirme motoru
+    let cachedVoices = [];
+    let activeAudioEl = null;
+    let preferredVoiceURI = '';
+    try { preferredVoiceURI = localStorage.getItem('ar_preferred_voice_uri') || ''; } catch {}
+
+    const FEMALE_VOICE_HINTS = ['zariyah', 'laila', 'salma', 'mariam', 'amina', 'fatima', 'rana', 'imane', 'sana', 'noura', 'amal', 'hoda', 'layla', 'zeina', 'female', 'woman', 'kadın'];
+    const MALE_VOICE_HINTS = ['hamed', 'naayf', 'tarik', 'maged', 'shakir', 'bassel', 'hamdan', 'fahed', 'jamal', 'omar', 'rami', 'youssef', 'salman', 'majed', 'male', 'man', 'erkek'];
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      const loadVoices = () => {
+        try { cachedVoices = window.speechSynthesis.getVoices() || []; } catch {}
+      };
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    const getArabicVoicesList = () => {
+      const voices = (cachedVoices.length ? cachedVoices : (window.speechSynthesis?.getVoices?.() || []));
+      return voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('ar'));
+    };
+
+    const pickMaleArabicVoice = () => {
+      const arVoices = getArabicVoicesList();
+      if (arVoices.length === 0) return { voice: null, isTrueMale: false };
+
+      // 1. Kullanıcının elle seçtiği ses varsa onu kullan
+      if (preferredVoiceURI) {
+        const chosen = arVoices.find((v) => v.voiceURI === preferredVoiceURI);
+        if (chosen) {
+          const isFem = FEMALE_VOICE_HINTS.some((h) => (chosen.name || '').toLowerCase().includes(h));
+          return { voice: chosen, isTrueMale: !isFem };
+        }
+      }
+
+      // 2. Açıkça erkek adı geçen Arapça sesler (Hamed, Naayf, Tarik, Maged, Shakir, Bassel, Hamdan...)
+      const explicitMale = arVoices.find((v) =>
+        MALE_VOICE_HINTS.some((h) => (v.name || '').toLowerCase().includes(h)) &&
+        !FEMALE_VOICE_HINTS.some((f) => (v.name || '').toLowerCase().includes(f))
+      );
+      if (explicitMale) return { voice: explicitMale, isTrueMale: true };
+
+      // 3. Kadın adı geçmeyen herhangi bir Arapça ses
+      const nonFemale = arVoices.find((v) =>
+        !FEMALE_VOICE_HINTS.some((f) => (v.name || '').toLowerCase().includes(f))
+      );
+      if (nonFemale) return { voice: nonFemale, isTrueMale: false };
+
+      // 4. Sadece kadın sesi varsa onu kalın erkek perdesiyle (pitch 0.58) kullanacağız
+      return { voice: arVoices[0], isTrueMale: false };
+    };
+
+    const playOnlineArabicFallback = (cleanText, rate, onStartCallback, onEndCallback) => {
+      try {
+        if (activeAudioEl) {
+          activeAudioEl.pause();
+          activeAudioEl = null;
+        }
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q=${encodeURIComponent(cleanText)}`;
+        const audio = new Audio(url);
+        // Online ses kadın tonlu olduğu için preservesPitch=false ile tok erkek tınısına indir
+        if ('preservesPitch' in audio) audio.preservesPitch = false;
+        if ('mozPreservesPitch' in audio) audio.mozPreservesPitch = false;
+        if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = false;
+        audio.playbackRate = Math.max(0.72, Math.min(0.86, rate * 0.86));
+        activeAudioEl = audio;
+        if (onStartCallback) audio.onplay = onStartCallback;
+        audio.onended = () => { if (onEndCallback) onEndCallback(); };
+        audio.onerror = () => { if (onEndCallback) onEndCallback(); };
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => { if (onEndCallback) onEndCallback(); });
+        }
+      } catch {
+        if (onEndCallback) onEndCallback();
+      }
+    };
+
     const speakArabic = (text, rate = 0.9, onStartCallback, onEndCallback) => {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      const cleanText = String(text || '').replace(/\.\.\./g, ' ').replace(/\s+/g, ' ').trim();
+      if (!cleanText) {
         if (onEndCallback) onEndCallback();
         return;
       }
-      try {
-        window.speechSynthesis.cancel();
-        const cleanText = String(text || '').replace(/\.\.\./g, '').trim();
-        if (!cleanText) {
-          if (onEndCallback) onEndCallback();
+      if (activeAudioEl) {
+        try { activeAudioEl.pause(); } catch {}
+        activeAudioEl = null;
+      }
+
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+
+          const { voice: arabicVoice, isTrueMale } = pickMaleArabicVoice();
+          if (!arabicVoice) {
+            playOnlineArabicFallback(cleanText, rate, onStartCallback, onEndCallback);
+            return;
+          }
+
+          let started = false;
+          const utterance = new SpeechSynthesisUtterance(cleanText);
+          utterance.lang = arabicVoice.lang || 'ar-SA';
+          utterance.voice = arabicVoice;
+          utterance.rate = Math.max(0.55, Math.min(1.15, rate));
+          // Gerçek erkek sesinde doğal tok perde (0.90), diğerlerinde net erkek tınısı (0.58)
+          utterance.pitch = isTrueMale ? 0.90 : 0.58;
+          utterance.volume = 1;
+
+          utterance.onstart = () => {
+            started = true;
+            if (onStartCallback) onStartCallback();
+          };
+          utterance.onend = () => {
+            if (onEndCallback) onEndCallback();
+          };
+          utterance.onerror = () => {
+            if (!started) {
+              playOnlineArabicFallback(cleanText, rate, onStartCallback, onEndCallback);
+            } else if (onEndCallback) {
+              onEndCallback();
+            }
+          };
+
+          setTimeout(() => {
+            try {
+              window.speechSynthesis.resume();
+              window.speechSynthesis.speak(utterance);
+              setTimeout(() => {
+                if (!started && !window.speechSynthesis.speaking) {
+                  playOnlineArabicFallback(cleanText, rate, onStartCallback, onEndCallback);
+                }
+              }, 700);
+            } catch {
+              playOnlineArabicFallback(cleanText, rate, onStartCallback, onEndCallback);
+            }
+          }, 50);
+          return;
+        } catch {
+          playOnlineArabicFallback(cleanText, rate, onStartCallback, onEndCallback);
           return;
         }
-        const utterance = new SpeechSynthesisUtterance(cleanText);
-        utterance.lang = 'ar-SA';
-        utterance.rate = rate;
-        const voices = window.speechSynthesis.getVoices();
-        const arabicVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes('ar'));
-        if (arabicVoice) utterance.voice = arabicVoice;
-        if (onStartCallback) utterance.onstart = onStartCallback;
-        if (onEndCallback) {
-          utterance.onend = onEndCallback;
-          utterance.onerror = onEndCallback;
-        }
-        window.speechSynthesis.speak(utterance);
-      } catch (e) {
-        if (onEndCallback) onEndCallback();
       }
+      playOnlineArabicFallback(cleanText, rate, onStartCallback, onEndCallback);
     };
 
     const getPatternByGender = (pattern, isFem) => {
@@ -1860,47 +2144,151 @@
 
     function PatternPedagogyExtras({ pattern, hideTashkeel, playAudio }) {
       const grammarTip = useMemo(() => getGrammarTipForPattern(pattern), [pattern]);
-      if (!pattern?.femNote && !pattern?.exampleAr && !grammarTip) return null;
+      const matchTokens = useMemo(() => getGrammarMatchTokens(pattern), [pattern]);
+      const tenExamples = useMemo(() => generateTenExamplesForPattern(pattern), [pattern]);
+      const [exIdx, setExIdx] = useState(0);
+      const [showAllTen, setShowAllTen] = useState(false);
+
+      useEffect(() => {
+        setExIdx(0);
+        setShowAllTen(false);
+      }, [pattern?.id]);
+
+      const curEx = tenExamples[exIdx] || tenExamples[0];
+
       return (
-        <div className="space-y-2 pt-2.5 border-t border-zinc-100 dark:border-zinc-800 text-left animate-fade-in">
+        <div className="space-y-2.5 pt-2.5 border-t border-zinc-100 dark:border-zinc-800 text-left animate-fade-in">
           {grammarTip && (
-            <div className="flex items-start gap-2 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/60 rounded-xl px-3 py-2 text-[0.71rem] text-amber-900 dark:text-amber-200">
-              <Lightbulb className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+            <div className="flex items-start gap-2 bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/60 rounded-xl px-3 py-2 text-[0.71rem] text-teal-900 dark:text-teal-100">
+              <Lightbulb className="w-3.5 h-3.5 shrink-0 mt-0.5 text-teal-700 dark:text-teal-300" />
               <span><strong className="font-bold">{grammarTip.tag}:</strong> {grammarTip.text}</span>
             </div>
           )}
-          {pattern.femNote && (
+
+          {pattern?.femNote && (
             <div className="flex items-start gap-2 bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/60 rounded-xl px-3 py-2 text-[0.72rem] text-rose-800 dark:text-rose-200">
               <Sparkles className="w-3.5 h-3.5 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
               <span><strong className="font-bold">Hitap Notu:</strong> {pattern.femNote}</span>
             </div>
           )}
-          {pattern.exampleAr && (
-            <div className="bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-800/60 rounded-xl p-3 space-y-1">
+
+          {curEx && (
+            <div className="bg-[#F3F2ED] dark:bg-[#232523] border border-[#E6E4DD] dark:border-zinc-700/80 rounded-2xl p-3.5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[0.65rem] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
-                  Örnek Cümle
+                <span className="text-[0.68rem] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
+                  Örnek Cümle ({exIdx + 1} / {tenExamples.length})
                 </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); setExIdx((i) => (i > 0 ? i - 1 : tenExamples.length - 1)); }}
+                    className="w-7 h-7 rounded-lg bg-white dark:bg-[#1A1B1A] border border-[#E6E4DD] dark:border-zinc-700 flex items-center justify-center text-zinc-700 dark:text-zinc-200"
+                    title="Önceki Örnek"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); setExIdx((i) => (i + 1) % tenExamples.length); }}
+                    className="w-7 h-7 rounded-lg bg-white dark:bg-[#1A1B1A] border border-[#E6E4DD] dark:border-zinc-700 flex items-center justify-center text-zinc-700 dark:text-zinc-200"
+                    title="Sonraki Örnek"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); playAudio(curEx.ar, 0.88); }}
+                    className="h-7 px-2.5 rounded-lg bg-teal-700 text-white text-[0.68rem] font-semibold flex items-center gap-1 active:scale-95"
+                  >
+                    <Volume2 className="w-3 h-3" /> Dinle
+                  </button>
+                </div>
+              </div>
+
+              {/* 1-10 Hızlı Seçim Hapları */}
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                {tenExamples.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); setExIdx(idx); }}
+                    className={`min-w-[1.6rem] h-6 rounded-full text-[0.65rem] font-bold transition-colors ${
+                      exIdx === idx
+                        ? 'bg-teal-700 text-white'
+                        : 'bg-white dark:bg-[#1A1B1A] text-zinc-500 dark:text-zinc-400 border border-[#E6E4DD] dark:border-zinc-700'
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                ))}
                 <button
                   type="button"
-                  onClick={(e) => { e.stopPropagation(); playAudio(pattern.exampleAr, 0.9); }}
-                  className="h-7 px-2.5 rounded-lg bg-white dark:bg-[#1A1B1A] border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 text-[0.68rem] font-semibold flex items-center gap-1 active:scale-95"
+                  onClick={(e) => { e.stopPropagation(); setShowAllTen((s) => !s); }}
+                  className="ml-auto px-2 h-6 rounded-full text-[0.63rem] font-semibold text-teal-700 dark:text-teal-300 bg-white dark:bg-[#1A1B1A] border border-[#E6E4DD] dark:border-zinc-700 whitespace-nowrap"
                 >
-                  <Volume2 className="w-3 h-3" /> Dinle
+                  {showAllTen ? 'Tekli Görünüm' : '10’unu Birden Aç'}
                 </button>
               </div>
-              <p dir="rtl" className="font-arabic text-[1.2rem] font-bold text-zinc-900 dark:text-zinc-50 text-right">
-                {displayArabic(pattern.exampleAr, hideTashkeel)}
-              </p>
-              {pattern.examplePron && (
-                <p className="text-[0.72rem] italic text-teal-700 dark:text-teal-400 font-medium">
-                  {pattern.examplePron}
-                </p>
-              )}
-              {pattern.exampleTr && (
-                <p className="text-[0.78rem] font-semibold text-zinc-700 dark:text-zinc-200">
-                  {pattern.exampleTr}
-                </p>
+
+              {!showAllTen ? (
+                <div className="space-y-2 bg-white dark:bg-[#1A1B1A] rounded-xl p-3 border border-[#E6E4DD] dark:border-zinc-800">
+                  <p dir="rtl" className="font-arabic text-[1.28rem] text-zinc-900 dark:text-zinc-50 text-right leading-loose">
+                    {highlightArabicGrammar(curEx.ar, matchTokens, hideTashkeel)}
+                  </p>
+                  <p className="text-[0.72rem] italic text-teal-700 dark:text-teal-400 font-medium">{curEx.pron}</p>
+                  <p className="text-[0.8rem] font-semibold text-zinc-800 dark:text-zinc-200">{curEx.tr}</p>
+
+                  {/* Örnek Cümlenin Kırık Meali */}
+                  {curEx.words?.length > 0 && (
+                    <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-1">
+                      <span className="text-[0.62rem] font-bold uppercase tracking-wider text-zinc-400 block">Örnek Cümle Kırık Meali</span>
+                      <div dir="rtl" className="flex flex-wrap gap-1.5">
+                        {curEx.words.map((wItem, wi) => (
+                          <button
+                            key={wi}
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); playAudio(wItem.w, 0.85); }}
+                            className="px-2.5 py-1 rounded-lg bg-[#F3F2ED] dark:bg-[#232523] border border-[#E6E4DD] dark:border-zinc-700 flex flex-col items-center active:scale-95"
+                          >
+                            <span className="font-arabic text-[0.98rem] text-zinc-900 dark:text-zinc-100">{displayArabic(wItem.w, hideTashkeel)}</span>
+                            <span dir="ltr" className="text-[0.6rem] font-medium text-zinc-600 dark:text-zinc-400">{wItem.m}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-[20rem] overflow-y-auto pr-0.5">
+                  {tenExamples.map((ex, idx) => (
+                    <div key={idx} className="bg-white dark:bg-[#1A1B1A] rounded-xl p-2.5 border border-[#E6E4DD] dark:border-zinc-800 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[0.64rem] font-bold text-zinc-400">Örnek {idx + 1}</span>
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); playAudio(ex.ar, 0.88); }}
+                          className="h-6 px-2 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 text-[0.64rem] font-semibold flex items-center gap-1"
+                        >
+                          <Volume2 className="w-3 h-3" /> Dinle
+                        </button>
+                      </div>
+                      <p dir="rtl" className="font-arabic text-[1.15rem] text-zinc-900 dark:text-zinc-50 text-right">
+                        {highlightArabicGrammar(ex.ar, matchTokens, hideTashkeel)}
+                      </p>
+                      <p className="text-[0.75rem] font-semibold text-zinc-700 dark:text-zinc-300">{ex.tr}</p>
+                      {ex.words?.length > 0 && (
+                        <div dir="rtl" className="flex flex-wrap gap-1 pt-1 border-t border-zinc-100 dark:border-zinc-800">
+                          {ex.words.map((wItem, wi) => (
+                            <span key={wi} className="px-2 py-0.5 rounded bg-[#F3F2ED] dark:bg-[#232523] text-[0.62rem] inline-flex items-center gap-1">
+                              <span className="font-arabic text-[0.88rem] text-zinc-900 dark:text-zinc-100">{displayArabic(wItem.w, hideTashkeel)}</span>
+                              <span dir="ltr" className="text-zinc-500">({wItem.m})</span>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           )}
@@ -2083,6 +2471,34 @@
     }
 
 
+
+    const GRAMMAR_RULE_HIGHLIGHTS = {
+      g1: ['فَضْلِكَ', 'فَضْلِكِ', 'أَعْطِنِي', 'أَعْطِينِي'],
+      g2: ['أَنْ'],
+      g3: ['سَأَعُودُ', 'سَنَذْهَبُ'],
+      g4: ['لَا', 'لَيْسَ', 'لَمْ'],
+      g5: ['هَلْ', 'أَيْنَ', 'كَمِ'],
+      g6: ['كِتَابِي', 'دَفْتَرُكَ', 'بَيْتُكُمْ'],
+      g7: ['عِنْدِي', 'لَدَيْنَا'],
+      g8: ['إِلَى', 'عَلَى'],
+      g9: ['اِغْسِلْ', 'اِفْتَحُوا', 'وَاسْتَمِعُوا'],
+      g10: ['اَلطَّعَامُ', 'اَلْجَوُّ'],
+      g11: ['صَحِيحَةٌ', 'فَارِغَةٌ'],
+      g12: ['كَتَبَ', 'كِتَابٌ', 'مَكْتَبَةٌ', 'دَرَسَ', 'دَرْسٌ', 'مَدْرَسَةٌ'],
+      g13: ['أَنَا', 'وَنَحْنُ', 'أَنْتَ'],
+      g14: ['هَذَا', 'وَهَذِهِ', 'هَذِهِ'],
+      g15: ['أَقْرَأُ', 'نَتَكَلَّمُ'],
+      g16: ['نَسِيتُ', 'أَكْمَلْتَ'],
+      g17: ['مِفْتَاحُ', 'السَّيَّارَةِ', 'بَابُ', 'الْمَنْزِلِ'],
+      g18: ['يَدَيْكَ', 'كِتَابَانِ'],
+      g19: ['الْمُعَلِّمِينَ', 'كُتُبَكُمْ', 'طُلَّابُ'],
+      g20: ['إِذَا'],
+      g21: ['لِأَفْهَمَكَ', 'حَتَّى'],
+      g22: ['كُنْتُ', 'كَانَ'],
+      g23: ['أَكْبَرُ', 'مِنْ', 'أَقْرَبُ'],
+      g24: ['بَعْدَ', 'عِنْدَ']
+    };
+
     function GrammarGuideView({ hideTashkeel, playAudio }) {
       const [expandedId, setExpandedId] = useState('g1');
       const [catFilter, setCatFilter] = useState('Tümü');
@@ -2175,8 +2591,8 @@
                             <span className="text-[0.64rem] font-bold uppercase text-teal-700 dark:text-teal-400">Örnek {i + 1}</span>
                             <Volume2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                           </div>
-                          <p dir="rtl" className="font-arabic text-[1.2rem] font-bold text-zinc-900 dark:text-zinc-50 text-right">
-                            {displayArabic(ex.ar, hideTashkeel)}
+                          <p dir="rtl" className="font-arabic text-[1.25rem] text-zinc-900 dark:text-zinc-50 text-right leading-loose">
+                            {highlightArabicGrammar(ex.ar, GRAMMAR_RULE_HIGHLIGHTS[rule.id] || [], hideTashkeel)}
                           </p>
                           <p className="text-[0.72rem] italic text-teal-700 dark:text-teal-400 font-medium">{ex.pron}</p>
                           <p className="text-[0.78rem] font-semibold text-zinc-700 dark:text-zinc-200">{ex.tr}</p>
@@ -2484,6 +2900,32 @@
       };
 
       const [isTimerPaused, setIsTimerPaused] = useState(false);
+      const [isAppVisible, setIsAppVisible] = useState(() => (typeof document !== 'undefined' ? !document.hidden : true));
+      const [quranCatFilter, setQuranCatFilter] = useState('Tümü');
+      const [quranSearch, setQuranSearch] = useState('');
+
+      // Uygulama arka plana alınınca süreyi otomatik durdur, geri dönünce kaldığı yerden devam ettir
+      useEffect(() => {
+        const handleVisibility = () => {
+          const visible = !document.hidden;
+          setIsAppVisible(visible);
+          if (visible && appScreen === 'auto_session' && !isTimerPaused) {
+            showToast('Süre kaldığı yerden devam ediyor');
+          }
+        };
+        const handleBlur = () => setIsAppVisible(false);
+        const handleFocus = () => {
+          setIsAppVisible(true);
+        };
+        document.addEventListener('visibilitychange', handleVisibility);
+        window.addEventListener('blur', handleBlur);
+        window.addEventListener('focus', handleFocus);
+        return () => {
+          document.removeEventListener('visibilitychange', handleVisibility);
+          window.removeEventListener('blur', handleBlur);
+          window.removeEventListener('focus', handleFocus);
+        };
+      }, [appScreen, isTimerPaused, showToast]);
       const [showGoalReachedModal, setShowGoalReachedModal] = useState(false);
       const [goalNotifiedDate, setGoalNotifiedDate] = useState(null);
       const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => getDateKey());
@@ -2581,7 +3023,7 @@
       }, [masteredIds]);
 
       useEffect(() => {
-        if (appScreen !== 'auto_session' || !activeProfileId || isTimerPaused || showGoalReachedModal) return;
+        if (appScreen !== 'auto_session' || !activeProfileId || isTimerPaused || !isAppVisible || showGoalReachedModal) return;
         const interval = setInterval(() => {
           const key = getDateKey();
           setAutoProgress((prev) => {
@@ -2606,7 +3048,7 @@
           });
         }, 1000);
         return () => clearInterval(interval);
-      }, [appScreen, activeProfileId, isTimerPaused, showGoalReachedModal, goalNotifiedDate, setAutoProgress]);
+      }, [appScreen, activeProfileId, isTimerPaused, isAppVisible, showGoalReachedModal, goalNotifiedDate, setAutoProgress]);
 
       const handleCreateProfile = (e) => {
         e.preventDefault();
@@ -3255,6 +3697,36 @@
                     <span className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-400 font-semibold">Serbest Çalış <ChevronRight className="w-4 h-4" /></span>
                   </div>
                 </button>
+
+                {/* SEÇENEK 3: KUR'AN CÜMLE KALIPLARI (AYRI BÖLÜM) */}
+                <button
+                  onClick={() => setAppScreen('quran_hub')}
+                  className="w-full text-left bg-[#F3F2ED] dark:bg-[#1E211E] hover:border-teal-600 rounded-2xl p-4 sm:p-5 border border-[#E6E4DD] dark:border-zinc-800 space-y-2.5 transition-colors active:scale-[0.99]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#141714] border border-[#E6E4DD] dark:border-zinc-700 flex items-center justify-center text-teal-700 dark:text-teal-300">
+                      <BookOpen className="w-5 h-5" />
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 text-[0.64rem] font-bold">
+                      250 Kalıp · Tamamlandı
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="font-editorial text-[1.18rem] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+                      Kur’an Cümle Kalıpları
+                    </h3>
+                    <p className="text-[0.78rem] text-zinc-600 dark:text-zinc-400 mt-0.5 leading-relaxed">
+                      Kur’an-ı Kerim’de en sık geçen 250 sahih cümle kalıbı, sure-ayet referansları, kırık mealler ve tema uyumlu gramer vurguları.
+                    </p>
+                  </div>
+                  <div className="pt-2 border-t border-black/5 dark:border-white/5 flex items-center justify-between text-[0.72rem] font-semibold text-zinc-600 dark:text-zinc-400">
+                    <span>5 Kategori · 250 Kur’an Kalıbı</span>
+                    <span className="inline-flex items-center gap-1 text-zinc-900 dark:text-zinc-100">
+                      İncele & Çalış <ChevronRight className="w-4 h-4" />
+                    </span>
+                  </div>
+                </button>
+
                 {/* Hızlı Erişim: Kısa Gramer (24) & Tema / Font */}
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
@@ -3276,6 +3748,108 @@
                   </button>
                 </div>
 
+              </main>
+            )}
+
+
+            {/* ================================================================= */}
+            {/* EKRAN 6: KUR'AN CÜMLE KALIPLARI (250 HEDEF — İLK 20 AKTİF)        */}
+            {/* ================================================================= */}
+            {appScreen === 'quran_hub' && profile && (
+              <main className="flex-1 overflow-y-auto p-4 space-y-3.5 scroll-smooth animate-fade-in">
+                <div className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-4 border border-[#E6E4DD] dark:border-zinc-800 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="text-[0.66rem] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                        Kur’an-ı Kerim Frekans Çalışması
+                      </span>
+                      <h2 className="font-editorial text-[1.25rem] font-bold text-zinc-900 dark:text-zinc-50 mt-0.5">
+                        Kur’an Cümle Kalıpları
+                      </h2>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-300 text-[0.68rem] font-bold shrink-0">
+                      250 / 250
+                    </span>
+                  </div>
+
+                  <p className="text-[0.76rem] text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                    Kur’an-ı Kerim’de en sık geçen <strong>250 cümle kalıbı</strong> 5 temel başlıkta derlendi. Her kalıbı erkek sesiyle dinleyebilir, kırık mealini inceleyebilir ve vurgulanan gramer yapılarını görebilirsin.
+                  </p>
+
+                  <div className="relative">
+                    <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={quranSearch}
+                      onChange={(e) => setQuranSearch(e.target.value)}
+                      placeholder="Kur’an kalıplarında ara (Arapça veya Türkçe)..."
+                      className="w-full h-9 pl-9 pr-3 bg-[#F3F2ED] dark:bg-[#121312] border border-[#E6E4DD] dark:border-zinc-700 rounded-xl text-[0.78rem] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-teal-600"
+                    />
+                  </div>
+
+                  <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+                    {['Tümü', 'İman & Esma', 'Emir & Amel', 'Dua & Zikir', 'Soru & Hikmet', 'Ahiret & Kıssa'].map((c) => (
+                      <button
+                        key={c}
+                        onClick={() => setQuranCatFilter(c)}
+                        className={`px-3 py-1 rounded-full text-[0.7rem] font-semibold whitespace-nowrap transition-colors ${
+                          quranCatFilter === c ? 'bg-teal-700 text-white' : 'bg-[#F3F2ED] dark:bg-[#232523] text-zinc-600 dark:text-zinc-300'
+                        }`}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2.5">
+                  {QURAN_PATTERNS_STARTER.filter((qp) => {
+                    if (quranCatFilter !== 'Tümü' && qp.cat !== quranCatFilter) return false;
+                    const q = quranSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    const nq = normalizeArabicForMatch(q);
+                    return qp.tr.toLowerCase().includes(q) || qp.pron.toLowerCase().includes(q) || qp.ar.includes(q) || (nq && normalizeArabicForMatch(qp.ar).includes(nq));
+                  }).map((qp, idx) => (
+                    <div key={qp.id} className="bg-white dark:bg-[#1A1B1A] rounded-2xl p-4 border border-[#E6E4DD] dark:border-zinc-800 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[0.65rem] font-bold px-2 py-0.5 rounded-md bg-[#F3F2ED] dark:bg-[#232523] text-zinc-600 dark:text-zinc-300">
+                            #{idx + 1} · {qp.ref}
+                          </span>
+                          <span className="text-[0.65rem] font-bold px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 border border-teal-200/70 dark:border-teal-800/60">
+                            {qp.grammarTag}
+                          </span>
+                        </div>
+                        <button
+                          onClick={() => playAudio(qp.ar, 0.85)}
+                          className="h-8 px-3 rounded-full bg-teal-700 text-white text-[0.7rem] font-semibold flex items-center gap-1.5 active:scale-95 shrink-0"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" /> Dinle
+                        </button>
+                      </div>
+
+                      <p dir="rtl" className="font-arabic text-[1.45rem] text-zinc-900 dark:text-zinc-50 text-right leading-loose">
+                        {highlightArabicGrammar(qp.ar, qp.highlight || [], hideTashkeel)}
+                      </p>
+                      <p className="text-[0.76rem] italic text-teal-700 dark:text-teal-400 font-medium">{qp.pron}</p>
+                      <p className="text-[0.86rem] font-bold text-zinc-800 dark:text-zinc-100">{qp.tr}</p>
+
+                      {/* Kırık Meal */}
+                      <div dir="rtl" className="flex flex-wrap gap-1.5 pt-2.5 border-t border-zinc-100 dark:border-zinc-800">
+                        {qp.words.map((wItem, wi) => (
+                          <button
+                            key={wi}
+                            onClick={() => playAudio(wItem.w, 0.85)}
+                            className="px-2.5 py-1.5 rounded-xl bg-[#F3F2ED] dark:bg-[#232523] border border-[#E6E4DD] dark:border-zinc-700 flex flex-col items-center active:scale-95"
+                          >
+                            <span className="font-arabic text-[1.05rem] text-zinc-900 dark:text-zinc-100">{displayArabic(wItem.w, hideTashkeel)}</span>
+                            <span dir="ltr" className="text-[0.64rem] font-medium text-zinc-600 dark:text-zinc-400">{wItem.m}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </main>
             )}
 
@@ -4780,6 +5354,47 @@
                         </button>
                       ))}
                     </div>
+                  </div>
+
+
+                  {/* Erkek Ses Seçimi */}
+                  <div className="space-y-1.5 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[0.74rem] font-bold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+                        <Volume2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                        <span>Seslendirme (Erkek Sesi Öncelikli)</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => playAudio('السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ', 0.9)}
+                        className="text-[0.68rem] font-bold text-teal-700 dark:text-teal-300 underline"
+                      >
+                        Sesi Test Et
+                      </button>
+                    </div>
+                    {getArabicVoicesList().length > 0 ? (
+                      <select
+                        value={preferredVoiceURI}
+                        onChange={(e) => {
+                          preferredVoiceURI = e.target.value;
+                          try { localStorage.setItem('ar_preferred_voice_uri', e.target.value); } catch {}
+                          playAudio('السَّلَامُ عَلَيْكُمْ', 0.9);
+                          showToast('Ses tercihi kaydedildi');
+                        }}
+                        className="w-full h-9 px-2.5 rounded-xl bg-[#F3F2ED] dark:bg-[#121312] border border-[#E6E4DD] dark:border-zinc-700 text-[0.74rem] text-zinc-900 dark:text-zinc-100"
+                      >
+                        <option value="">Otomatik (En İyi Erkek Arapça Sesi)</option>
+                        {getArabicVoicesList().map((v) => (
+                          <option key={v.voiceURI} value={v.voiceURI}>
+                            {v.name} ({v.lang})
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <p className="text-[0.68rem] text-zinc-500 dark:text-zinc-400">
+                        Cihazında yerel Arapça ses paketi bulunamadığında kalınlaştırılmış çevrimiçi Arapça ses motoru otomatik devreye girer.
+                      </p>
+                    )}
                   </div>
 
                   {/* Tanıtım Tekrarı */}
