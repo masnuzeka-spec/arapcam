@@ -1,0 +1,20 @@
+ARAPÇA KALIP USTASI — GERÇEK PWA KURULUM REHBERİ
+=================================================
+
+Bu klasördeki tüm dosyalar gerçek bir PWA (Uygulama olarak yüklenebilir web uygulaması)
+için eksiksiz hazırlanmıştır:
+- index.html      : Ana uygulama
+- manifest.json   : PWA uygulama kimliği ve tam ekran ayarları
+- sw.js           : Çevrimdışı önbellekleme (Service Worker)
+- icon-192.png    : Uygulama ikonu (192x192)
+- icon-512.png    : Uygulama ikonu (512x512)
+
+1 DAKİKADA TELEFONA UYGULAMA OLARAK KURMA:
+1. Bu ZIP dosyasını bir klasöre çıkarın.
+2. Ücretsiz HTTPS yayın için klasörü şu sitelerden birine sürükleyip bırakın:
+   - Netlify Drop (https://app.netlify.com/drop)
+   - GitHub Pages veya Vercel
+3. Oluşan https://... adresini telefonunuzda açın:
+   - Android (Chrome): "Uygulamayı Yükle" butonu otomatik aktif olur.
+   - iPhone (Safari): Paylaş -> "Ana Ekrana Ekle" seçeneğine dokunun.
+   - Bilgisayar (Chrome/Edge): Adres çubuğunun sağındaki Yükle simgesine tıklayın.
